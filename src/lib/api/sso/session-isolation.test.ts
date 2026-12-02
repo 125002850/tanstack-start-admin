@@ -2,6 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { removeQueries } = vi.hoisted(() => ({ removeQueries: vi.fn() }));
 vi.mock('@/lib/query-client', () => ({ getQueryClient: () => ({ removeQueries }) }));
+vi.mock('@/lib/api/clients/service', () => ({
+  listQuerySchemesQueryKey: (request: { sceneCode: string }) => [
+    'service',
+    'query-schemes',
+    request
+  ]
+}));
 
 beforeEach(() => {
   removeQueries.mockClear();
