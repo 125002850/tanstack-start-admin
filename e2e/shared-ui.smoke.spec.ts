@@ -345,3 +345,20 @@ test('回灌组件支持原位编辑、员工扩展内容和精确 JSON 预览',
     fullPage: true
   });
 });
+
+test('长选择列表滚动时清除操作始终可见', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const trigger = page.getByRole('button', { name: '分类选择' });
+  await trigger.click();
+  const options = page.locator('[data-slot="choice-combobox-options"]');
+  const clear = page.getByRole('option', { name: '清除选择' });
+  await expect(clear).toBeInViewport();
+  expect(await options.getByRole('option', { name: '清除选择' }).count()).toBe(0);
+  await options.evaluate((list) => {
+    list.scrollTop = list.scrollHeight;
+  });
+  await expect.poll(() => options.evaluate((list) => list.scrollTop)).toBeGreaterThan(0);
+  await expect(clear).toBeInViewport();
+  await clear.click();
+  await expect(trigger).toContainText('选择分类');
+});

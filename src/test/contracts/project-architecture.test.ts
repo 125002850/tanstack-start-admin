@@ -298,6 +298,8 @@ describe('project architecture contracts', () => {
       '@/components/data-table/row-detail/data-table-detail',
       '@/components/data-table/columns/data-table-column-factory',
       '@/components/data-table/toolbar/data-table-toolbar',
+      '@/components/data-table/actions/enable-disable-row-action',
+      '@/components/data-table/feedback/data-table-query-status',
       // Shared standalone trigger for business choice filters (no table runtime dependency).
       '@/components/data-table/filters/data-table-filter-trigger',
       '@/hooks/use-data-table',

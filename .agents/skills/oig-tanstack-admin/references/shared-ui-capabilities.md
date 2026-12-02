@@ -40,7 +40,7 @@ columnDsl.field('categoryCode', '分类', {
 
 ## 选择器头部操作
 
-`SingleChoiceCombobox / MultipleChoiceCombobox` 的 `header` 位于搜索框之后、候选列表之前，适合注入由调用方控制的选择操作；`children` 继续表示底部操作区。嵌入控件自行处理按键，Escape 和 Tab 保留浮层行为。搜索空态按真实候选数量判断，不受“清除选择”操作影响。
+`SingleChoiceCombobox / MultipleChoiceCombobox` 的 `header` 位于搜索框之后、候选列表之前，适合注入由调用方控制的选择操作；`children` 继续表示底部操作区。嵌入控件自行处理按键，Escape 和 Tab 保留浮层行为。搜索空态按真实候选数量判断。“清除选择”固定在候选区下方，远程翻页只监听候选区滚动。
 
 ## 表单错误定位
 

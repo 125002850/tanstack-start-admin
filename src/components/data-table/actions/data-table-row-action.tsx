@@ -34,12 +34,14 @@ function resolveRowActionValue<TData, TValue>(
 function RowActionButton<TData>({
   action,
   label,
+  icon,
   disabled,
   reason,
   onAction
 }: {
   action: DataTableRowAction<TData>;
   label: string;
+  icon: React.ReactNode;
   disabled: boolean;
   reason: string | null | undefined;
   onAction: (action: DataTableRowAction<TData>) => Promise<void>;
@@ -58,7 +60,7 @@ function RowActionButton<TData>({
         aria-label={label}
         data-row-expand-ignore
       >
-        {action.icon}
+        {icon}
       </Button>
     </DataTableActionTooltip>
   );
@@ -192,6 +194,7 @@ export function DataTableRowActions<TData>({
               key={action.id ?? action.label}
               action={action}
               label={action.getLabel?.(row) ?? action.label}
+              icon={resolveRowActionValue(action.icon, row)}
               disabled={disabled}
               reason={
                 pending
@@ -241,7 +244,7 @@ export function DataTableRowActions<TData>({
                     void handleClick(action);
                   }}
                 >
-                  {action.icon}
+                  {resolveRowActionValue(action.icon, row)}
                   <span className='ml-2'>
                     <span className='block'>{action.getLabel?.(row) ?? action.label}</span>
                     {pendingKeys.has(action.id ?? action.label) ||

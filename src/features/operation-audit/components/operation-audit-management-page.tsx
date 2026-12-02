@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { createDataTableColumnDsl } from '@/components/data-table/columns/data-table-column-factory';
 import { DataTable } from '@/components/data-table/core/data-table';
+import { createDataTableQueryStatus } from '@/components/data-table/feedback/data-table-query-status';
 import { DataTableToolbar } from '@/components/data-table/toolbar/data-table-toolbar';
 import { Icons } from '@/components/icons';
 import { Card, CardContent } from '@/components/ui/card';
@@ -204,21 +205,17 @@ function OperationAuditContent() {
             isLoading={queryState.isFetching && !queryState.data}
             loadingSkeleton={{ columnCount: 7, filterCount: 4 }}
             {...refreshProps}
-            getStatusConfig={({ rows, hasFilters, isLoading }) =>
-              !rows.length && !isLoading
-                ? hasFilters
-                  ? {
-                      type: 'empty',
-                      title: '未找到匹配的操作日志',
-                      description: '请调整模块、动作、操作人或操作时间等筛选条件。'
-                    }
-                  : {
-                      type: 'empty',
-                      title: '暂无操作日志',
-                      description: '完成新增、修改、发布、导出等操作后会在这里显示。'
-                    }
-                : undefined
-            }
+            getStatusConfig={createDataTableQueryStatus(queryState.error, {
+              errorTitle: '操作日志加载失败',
+              empty: {
+                title: '暂无操作日志',
+                description: '完成新增、修改、发布、导出等操作后会在这里显示。'
+              },
+              filteredEmpty: {
+                title: '未找到匹配的操作日志',
+                description: '请调整模块、动作、操作人或操作时间等筛选条件。'
+              }
+            })}
           >
             <DataTableToolbar table={table} isQuerying={queryState.isFetching} />
           </DataTable>

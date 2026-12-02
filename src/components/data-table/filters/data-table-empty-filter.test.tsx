@@ -185,7 +185,9 @@ describe('DataTable empty search option', () => {
       await user.click(screen.getByRole('button', { name: '分类' }));
       await screen.findByRole('option', { name: '分类 A' });
       expect(screen.getAllByRole('option')[0]).toHaveTextContent('未绑定');
-      const list = screen.getByRole('listbox');
+      const list = screen
+        .getByRole('listbox')
+        .querySelector<HTMLElement>('[data-slot="choice-combobox-options"]')!;
       Object.defineProperties(list, {
         clientHeight: { configurable: true, value: 120 },
         scrollHeight: { configurable: true, value: 300 },

@@ -75,6 +75,8 @@ import {
   IconPizza,
   IconPlus,
   IconPower,
+  IconToggleLeft,
+  IconToggleRight,
   IconRosetteDiscountCheck,
   IconRotate,
   IconRotateClockwise,
@@ -265,5 +267,7 @@ export const Icons = {
   galleryVerticalEnd: IconStack2,
   moreHorizontal: IconDots,
   sparkle: IconSparkleHighlight,
-  power: IconPower
+  power: IconPower,
+  enable: IconToggleRight,
+  disable: IconToggleLeft
 };
