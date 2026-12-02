@@ -5,6 +5,8 @@ import { Icons } from '@/components/icons';
 import { DefaultErrorPage } from '@/components/layout/default-error-page';
 import { getQueryClient } from '@/lib/query-client';
 import { hydrateFromUrl } from '@/lib/api/sso/session';
+import { setSsoLoginReturnRouteMatcher } from '@/lib/api/sso/login-return';
+import { getAppRouteStaticData } from '@/lib/router/app-route-meta';
 import { resolveDashboardHomeHref } from '@/lib/router/dashboard-home';
 import { routeTree } from './routeTree.gen';
 
@@ -41,10 +43,10 @@ function DefaultRouterNotFoundComponent() {
 }
 
 export function createRouter() {
-  hydrateFromUrl();
+  const basepath = getRouterBasepath();
+  hydrateFromUrl(basepath);
 
   const queryClient = getQueryClient();
-  const basepath = getRouterBasepath();
 
   const router = createTanStackRouter({
     routeTree,
@@ -57,6 +59,16 @@ export function createRouter() {
     defaultNotFoundComponent: DefaultRouterNotFoundComponent
   });
 
+  setSsoLoginReturnRouteMatcher((pathname) => {
+    const base = basepath ?? '';
+    if (!pathname.startsWith(base + '/')) return;
+
+    const { foundRoute, routeParams } = router.getMatchedRoutes(pathname.slice(base.length));
+    if (!foundRoute?.id.startsWith('/_app/') || routeParams['**'] || routeParams['_splat']) return;
+
+    const meta = getAppRouteStaticData(foundRoute);
+    if (meta?.feature?.enabled !== false) return meta?.ssoLoginReturn;
+  });
   return routerWithQueryClient(router, queryClient);
 }
 

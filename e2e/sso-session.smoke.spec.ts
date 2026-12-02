@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { mockLoginInfo } from './support/mock-login-info';
-import { ssoTokenStorageKey } from './support/sso-storage';
+import { ssoClientId, ssoTokenStorageKey } from './support/sso-storage';
 
 const logoutPath = '/sso-test-logout';
 
@@ -91,3 +91,53 @@ test('@workspace-v2 首次登录缺少地址时显示重试而不是 500', async
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.locator('[data-sonner-toast]')).toHaveCount(0);
 });
+
+for (const allowed of [true, false]) {
+  test(
+    '@workspace-v2 SSO 恢复站内地址 ' + (allowed ? '一次性恢复' : '仍校验菜单权限'),
+    async ({ page, baseURL }) => {
+      await mockLoginInfo(page);
+      await page.addInitScript((key) => localStorage.removeItem(key), ssoTokenStorageKey);
+      await page.route('**/api/getLoginInfo', (route) => {
+        if (!route.request().headers().authorization) {
+          return route.fulfill({
+            status: 401,
+            json: { data: { loginUrl: baseURL + '/sso-test-login' } }
+          });
+        }
+        if (allowed) return route.fallback();
+        return route.fulfill({
+          json: {
+            rspCode: '200',
+            msg: 'ok',
+            success: true,
+            data: { userId: 'workspace-e2e', userName: 'tester', realName: '测试', menuData: [] }
+          }
+        });
+      });
+      await page.route('**/sso-test-login', (route) =>
+        route.fulfill({ contentType: 'text/html', body: '<h1>SSO 换票</h1>' })
+      );
+      await page.route('**/api/system/operation-audit/**', (route) =>
+        route.fulfill({ json: { code: 200, data: { list: [], total: 0 } } })
+      );
+      await page.goto('/system-management/operation-audit?ignored=value');
+      await expect(page).toHaveURL(baseURL + '/sso-test-login');
+
+      const callbackQuery = new URLSearchParams({
+        token: 'e2e-return-token',
+        clientId: ssoClientId
+      });
+      await page.goto('/overview?' + callbackQuery);
+      await expect(page).toHaveURL(baseURL + '/system-management/operation-audit');
+      if (allowed) {
+        await expect(page.getByRole('tab', { name: /^操作审计/ })).toBeVisible();
+        await page.goto('/overview?' + callbackQuery);
+        await expect(page).toHaveURL(/\/overview\?/);
+        await expect(page.getByRole('tab', { name: /^仪表盘/ })).toBeVisible();
+      } else {
+        await expect(page.getByText('无权限访问', { exact: true })).toBeVisible();
+      }
+    }
+  );
+}

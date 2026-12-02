@@ -2,7 +2,7 @@ import { QuerySceneMetadataBootstrap } from '@/components/layout/query-scene-met
 import { querySceneMetadataQueryOptions } from '@/lib/api/query-scene-metadata';
 import { RouteErrorPage } from '@/components/layout/route-error-page';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { createFileRoute, Outlet, useRouter } from '@tanstack/react-router';
+import { createFileRoute, Outlet, redirect, useRouter } from '@tanstack/react-router';
 import KBar from '@/components/kbar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import Header from '@/components/layout/header';
@@ -15,6 +15,8 @@ import { useWorkspaceDevtools } from '@/features/workspace-tabs/lib/workspace-de
 import { isWorkspaceTabsEnabled } from '@/config/workspace-tabs';
 import { useDashboardRouteTagSync } from '@/features/workspace-tabs/hooks/use-dashboard-route-tag-sync';
 import { ensureSsoLoginInfo } from '@/lib/api/sso/queries';
+import { consumeSsoLoginReturn } from '@/lib/api/sso/login-return';
+import { resolveDashboardHomeHref } from '@/lib/router/dashboard-home';
 import { baseConfig } from '@/config';
 
 const meta = defineRouteMeta({
@@ -35,8 +37,12 @@ export const Route = createFileRoute('/_app')({
       { name: 'robots', content: 'noindex, nofollow' }
     ]
   }),
-  loader: async ({ context }) => {
+  loader: async ({ context, location, preload }) => {
     await ensureSsoLoginInfo(context.queryClient);
+    if (!preload && location.pathname.replace(/\/$/, '') === resolveDashboardHomeHref()) {
+      const href = consumeSsoLoginReturn();
+      if (href) throw redirect({ href, replace: true });
+    }
     void context.queryClient.prefetchQuery(querySceneMetadataQueryOptions());
   },
   errorComponent: RouteErrorPage,

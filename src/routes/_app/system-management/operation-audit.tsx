@@ -7,6 +7,7 @@ const Management = lazyRouteComponent(
 export const Route = createFileRoute('/_app/system-management/operation-audit')({
   ...defineRouteMeta({
     label: '操作审计',
+    ssoLoginReturn: {},
     nav: {
       visible: true,
       group: 'systemManagement',

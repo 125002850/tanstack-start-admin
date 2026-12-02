@@ -143,7 +143,9 @@ export function isDataTableVirtualizationEnabled(): boolean {
 ## SSO 存储隔离
 
 - `VITE_APP_SSO_SERVICE_CODE` 必填；同源独立系统必须配置不同 code。token、用户 ID、退出地址和回跳参数使用 `sso:<编码后的 serviceCode>:` 前缀，禁止读写旧公共 key。
-- 升级后旧公共登录缓存不迁移，用户重新通过 SSO 换票。回跳只恢复业务查询参数，忽略暂存的旧 token。
+- 升级后旧公共登录缓存不迁移，用户重新通过 SSO 换票。既有业务查询参数回跳保持兼容。
+- 通过路由元数据 `ssoLoginReturn` 开启详情页恢复。可用 `searchKeys` 声明需要保留的业务查询字段，路径参数沿用目标路由。应用独立的 sessionStorage 记录有效期为十分钟。
+- SSO 携带当前客户端 ID 和 token 返回应用首页后，先校验会话，再一次性恢复已登记地址。目标继续执行原有权限检查。操作审计路由提供接入示例。
 - 会话失效状态由 `sessionExpiryStore` 统一维护；确认退出前不允许 Escape/遮罩关闭提示。无退出地址时清除当前 URL 的 token 后重新进入当前页面。
 - E2E 与登录录制脚本必须通过共享 storage-key helper 计算隔离 key；UI 测试使用构建时同一 serviceCode。
 

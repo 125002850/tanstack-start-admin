@@ -59,6 +59,8 @@ export interface AppRouteStaticData {
   page?: AppPageData;
   workspace?: AppRouteWorkspaceData;
   feature?: { key: string; enabled: boolean };
+  /** Opts this route into the post-login return, with explicit business query keys. */
+  ssoLoginReturn?: { readonly searchKeys?: readonly string[] };
 }
 
 export function defineRouteMeta<T extends AppRouteStaticData>(data: T) {

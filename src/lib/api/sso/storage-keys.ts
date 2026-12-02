@@ -9,6 +9,7 @@ export function createSsoStorageKeys(serviceCode: string) {
     userId: `${prefix}:user_id`,
     userCode: `${prefix}:user_code`,
     logoutUrl: `${prefix}:logout_url`,
+    loginReturnRoute: prefix + ':login_return_route',
     loginReturnSearch: `${prefix}:login_return_search`
   } as const;
 }

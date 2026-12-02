@@ -2,6 +2,8 @@ import { getQueryClient } from '@/lib/query-client';
 import { listQuerySchemesQueryKey } from '@/lib/api/clients/service';
 import { ssoStorageKeys } from './storage-keys';
 import { sessionExpiryStore } from './session-expiry';
+import { env } from '@/config/env';
+import { rememberSsoLoginReturn, stageSsoLoginReturn } from './login-return';
 
 const BEARER_PREFIX = 'bearer ';
 export const SSO_SESSION_INVALIDATED_KEY = 'sso:session-invalidated';
@@ -119,6 +121,7 @@ export function preserveLoginQueryFromCurrentUrl() {
   if (!isBrowser()) return;
   try {
     const url = new URL(window.location.href);
+    rememberSsoLoginReturn(url);
     const search = getSearch(url);
 
     if (search) {
@@ -129,14 +132,19 @@ export function preserveLoginQueryFromCurrentUrl() {
   } catch {}
 }
 
-export function hydrateFromUrl() {
+export function hydrateFromUrl(basepath = '') {
   if (!isBrowser()) return;
   try {
     const url = new URL(window.location.href);
     const token = url.searchParams.get('token');
     if (token && token.trim().length > 0) {
       setAuthHeader(token);
-      restorePreservedLoginQuery(url);
+      if (stageSsoLoginReturn(url, basepath, env.ssoClientID)) {
+        sessionStorage.removeItem(ssoStorageKeys.loginReturnSearch);
+        url.searchParams.delete('token');
+      } else {
+        restorePreservedLoginQuery(url);
+      }
       window.history.replaceState({}, '', url.toString());
     }
   } catch {}
