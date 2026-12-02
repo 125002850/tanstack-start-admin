@@ -147,3 +147,36 @@ for (const background of [false, true]) {
     await expect(filter).toHaveValue('');
   });
 }
+
+test('@workspace-v2 keeps a multi-step form draft when switching tabs and confirms background close', async ({
+  page
+}) => {
+  await page.goto('/forms/multi-step');
+  await expectWorkspaceTabs(page);
+  const draft = page.getByRole('tab', { name: /^多步骤表单/ });
+  const name = page.getByRole('textbox', { name: '配置项名称' });
+  await name.fill('待保存的配置');
+  await page.getByRole('combobox', { name: '分类' }).click();
+  await page.getByRole('option', { name: '系统配置' }).click();
+  await page.getByRole('spinbutton', { name: '优先级' }).fill('1');
+  await page.getByRole('button', { name: /下一步/ }).click();
+  const description = page.getByRole('textbox', { name: '描述' });
+  await description.fill('第二步的草稿内容');
+  await page.getByRole('tab', { name: /^仪表盘/ }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+
+  await draft.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: /关闭标签/ }).click();
+  const confirmation = page.getByRole('alertdialog', { name: '关闭页面？' });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: '取消' }).click();
+  await draft.click();
+  await expect(description).toHaveValue('第二步的草稿内容');
+
+  await draft.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: /刷新页面/ }).click();
+  await expect(page.getByRole('alertdialog', { name: '刷新页面？' })).toBeVisible();
+  await page.getByRole('button', { name: '放弃更改并刷新' }).click();
+  await expect(name).toHaveValue('');
+});

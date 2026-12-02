@@ -18,6 +18,7 @@ import { InfobarProvider } from '@/components/ui/infobar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { defineRouteMeta } from '@/lib/router/app-route-meta';
 import { WorkspaceViewport } from '@/features/workspace-tabs/components/workspace-viewport';
+import { WorkspaceDraftGuard } from '@/features/workspace-tabs/components/workspace-draft-guard';
 import { useWorkspaceDevtools } from '@/features/workspace-tabs/lib/workspace-devtools';
 import { isWorkspaceTabsEnabled } from '@/config/workspace-tabs';
 import { useDashboardRouteTagSync } from '@/features/workspace-tabs/hooks/use-dashboard-route-tag-sync';
@@ -140,8 +141,14 @@ function AppLayout() {
           <SidebarInset>
             <Header />
             <InfobarProvider defaultOpen={false}>
-              {workspaceEnabled && <WorkspaceViewport />}
-              <Outlet />
+              {workspaceEnabled ? (
+                <WorkspaceDraftGuard>
+                  <WorkspaceViewport />
+                  <Outlet />
+                </WorkspaceDraftGuard>
+              ) : (
+                <Outlet />
+              )}
               <InfoSidebar side='right' />
             </InfobarProvider>
           </SidebarInset>

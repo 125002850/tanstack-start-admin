@@ -454,6 +454,7 @@ export const useWorkspaceTabStore = create<WorkspaceTabState>()((set, get) => ({
       const nextLife: WorkspacePageLifecycle = {
         title: patch.title ?? existing?.title ?? '',
         dirty: patch.dirty ?? existing?.dirty ?? false,
+        protectWorkspaceLeave: patch.protectWorkspaceLeave ?? existing?.protectWorkspaceLeave,
         closeGuard: patch.closeGuard !== undefined ? patch.closeGuard : existing?.closeGuard
       };
 

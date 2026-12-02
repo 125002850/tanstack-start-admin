@@ -61,6 +61,7 @@ export interface WorkspacePageBoundaryProps {
 export interface WorkspacePageLifecyclePatch {
   title?: string;
   dirty?: boolean;
+  protectWorkspaceLeave?: boolean;
   closeGuard?: (context: {
     tabId: string;
     reason: 'close-current' | 'close-other' | 'close-all' | 'refresh';
@@ -76,6 +77,7 @@ export interface UseWorkspacePageResult {
 export interface WorkspacePageLifecycle {
   title: string;
   dirty: boolean;
+  protectWorkspaceLeave?: boolean;
   closeGuard?: (context: {
     tabId: string;
     reason: 'close-current' | 'close-other' | 'close-all' | 'refresh';
