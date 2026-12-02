@@ -696,7 +696,7 @@ describe('DictionaryManagementPage', () => {
     expect(statusBadge).toHaveAttribute('data-slot', 'badge');
     await user.click(statusBadge);
     expect(updateItemMutationFn).not.toHaveBeenCalled();
-    await user.click(within(dictionaryItemRow).getByRole('button', { name: '切换状态' }));
+    await user.click(within(dictionaryItemRow).getByRole('button', { name: '停用' }));
     expect(await screen.findByText('确认停用字典项「已支付」？')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '确认切换' }));
 

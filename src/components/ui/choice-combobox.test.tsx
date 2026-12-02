@@ -330,7 +330,7 @@ describe('ChoiceCombobox', () => {
       />
     );
 
-    const list = document.querySelector<HTMLElement>('[data-slot="command-list"]');
+    const list = document.querySelector<HTMLElement>('[data-slot="choice-combobox-options"]');
     expect(list).not.toBeNull();
     Object.defineProperties(list!, {
       clientHeight: { configurable: true, value: 120 },

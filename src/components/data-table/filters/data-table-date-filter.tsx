@@ -158,7 +158,7 @@ export function DataTableDateFilter<TData>({
           }
         />
       </PopoverTrigger>
-      <PopoverContent className='data-table-filter-popover w-auto p-0' align='start'>
+      <PopoverContent className='data-table-filter-popover w-auto p-0 px-2' align='start'>
         {multiple ? (
           <Calendar
             mode='range'

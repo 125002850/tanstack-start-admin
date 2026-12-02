@@ -244,7 +244,6 @@ function ChoiceCombobox<TValue extends ChoiceComboboxValue>({
   const [internalOpen, setInternalOpen] = React.useState(false);
   const [keyboardNavigation, setKeyboardNavigation] = React.useState(false);
   const [internalSearch, setInternalSearch] = React.useState('');
-  const listRef = React.useRef<HTMLDivElement>(null);
   const hasUserScrollIntentRef = React.useRef(false);
   const open = controlledOpen ?? internalOpen;
   const search = searchMode === 'none' ? '' : (controlledInputValue ?? internalSearch);
@@ -455,112 +454,120 @@ function ChoiceCombobox<TValue extends ChoiceComboboxValue>({
             </div>
           ) : null}
           <CommandList
-            ref={listRef}
+            className='max-h-none overflow-hidden'
             aria-multiselectable={selectionMode === 'multiple' ? true : undefined}
             onKeyDownCapture={handleListKeyDownCapture}
-            onPointerDownCapture={markUserScrollIntent}
-            onScroll={handleListScroll}
-            onTouchMoveCapture={markUserScrollIntent}
-            onWheelCapture={markUserScrollIntent}
           >
-            {filteredOptions.length === 0 ? (
-              // 清除操作也计入 cmdk 条目数，空态须依据真正的候选数量展示。
-              <div data-slot='command-empty' role='status' className='py-6 text-center text-sm'>
-                {isError ? errorText : isLoading ? loadingText : emptyText}
-              </div>
-            ) : null}
-            {optionGroups.map(([group, groupOptions]) => (
-              <CommandGroup key={group ?? 'ungrouped'} heading={group}>
-                {groupOptions.map((option) => {
-                  const isSelected = selectedValues.has(option.value);
-                  const isSelectionDisabled =
-                    option.disabled ||
-                    (selectionMode === 'multiple' &&
-                      ((!isSelected &&
-                        maxSelected !== undefined &&
-                        selectedValues.size >= maxSelected) ||
-                        (isSelected && !allowEmpty && selectedValues.size === 1)));
-
-                  return (
-                    <ChoiceOption
-                      label={option.label}
-                      labelContent={option.labelContent}
-                      description={option.description}
-                      selectionMode={selectionMode}
-                      icon={option.icon}
-                      count={option.count}
-                      keyboardNavigation={keyboardNavigation}
-                      className={cn(
-                        'grid gap-x-2 gap-y-0.5',
-                        selectionMode === 'single'
-                          ? 'grid-cols-[minmax(0,1fr)_1rem]'
-                          : 'grid-cols-[1rem_minmax(0,1fr)]'
-                      )}
-                      key={getOptionKey(option.value)}
-                      value={`${getOptionKey(option.value)} ${option.label}`}
-                      disabled={isSelectionDisabled}
-                      aria-selected={isSelected}
-                      onSelect={() => handleSelect(option)}
-                    >
-                      {selectionMode === 'multiple' ? (
-                        <span
-                          aria-hidden='true'
-                          className={cn(
-                            'border-primary flex size-4 items-center justify-center rounded-sm border',
-                            isSelected
-                              ? 'bg-primary text-primary-foreground'
-                              : 'opacity-50 [&_svg]:invisible'
-                          )}
-                        >
-                          <Icons.check className='size-4 text-primary-foreground' />
-                        </span>
-                      ) : (
-                        <span
-                          aria-hidden='true'
-                          className={cn(
-                            'col-start-2 row-start-1 flex size-4 items-center justify-center',
-                            !isSelected && '[&_svg]:invisible'
-                          )}
-                        >
-                          <Icons.check className='size-4 text-current' />
-                        </span>
-                      )}
-                    </ChoiceOption>
-                  );
-                })}
-              </CommandGroup>
-            ))}
-            {allowEmpty && selectedValues.size > 0 ? (
-              <>
-                <CommandSeparator />
-                <CommandGroup>
-                  <CommandItem onSelect={handleClear} className='justify-center text-center'>
-                    {clearLabel}
-                  </CommandItem>
-                </CommandGroup>
-              </>
-            ) : null}
-            {loadMoreVisible ? (
+            <div className='flex max-h-[300px] flex-col'>
               <div
-                data-slot='choice-combobox-load-more-sentinel'
-                role={loadMoreLoading ? 'status' : undefined}
-                aria-live={loadMoreLoading ? 'polite' : undefined}
-                aria-hidden={loadMoreLoading ? undefined : true}
-                className={cn(
-                  'pointer-events-none w-full',
-                  loadMoreLoading
-                    ? 'flex h-8 items-center justify-center gap-2 text-xs text-muted-foreground'
-                    : 'h-px'
-                )}
+                data-slot='choice-combobox-options'
+                className='min-h-0 scroll-py-1 overflow-x-hidden overflow-y-auto'
+                tabIndex={-1}
+                onPointerDownCapture={markUserScrollIntent}
+                onScroll={handleListScroll}
+                onTouchMoveCapture={markUserScrollIntent}
+                onWheelCapture={markUserScrollIntent}
               >
-                {loadMoreLoading ? (
-                  <>
-                    <Spinner aria-hidden='true' />
-                    <span>{loadMore?.label ?? loadingText}</span>
-                  </>
+                {filteredOptions.length === 0 ? (
+                  // 清除操作也计入 cmdk 条目数，空态须依据真正的候选数量展示。
+                  <div data-slot='command-empty' role='status' className='py-6 text-center text-sm'>
+                    {isError ? errorText : isLoading ? loadingText : emptyText}
+                  </div>
+                ) : null}
+                {optionGroups.map(([group, groupOptions]) => (
+                  <CommandGroup key={group ?? 'ungrouped'} heading={group}>
+                    {groupOptions.map((option) => {
+                      const isSelected = selectedValues.has(option.value);
+                      const isSelectionDisabled =
+                        option.disabled ||
+                        (selectionMode === 'multiple' &&
+                          ((!isSelected &&
+                            maxSelected !== undefined &&
+                            selectedValues.size >= maxSelected) ||
+                            (isSelected && !allowEmpty && selectedValues.size === 1)));
+
+                      return (
+                        <ChoiceOption
+                          label={option.label}
+                          labelContent={option.labelContent}
+                          description={option.description}
+                          selectionMode={selectionMode}
+                          icon={option.icon}
+                          count={option.count}
+                          keyboardNavigation={keyboardNavigation}
+                          className={cn(
+                            'grid gap-x-2 gap-y-0.5',
+                            selectionMode === 'single'
+                              ? 'grid-cols-[minmax(0,1fr)_1rem]'
+                              : 'grid-cols-[1rem_minmax(0,1fr)]'
+                          )}
+                          key={getOptionKey(option.value)}
+                          value={`${getOptionKey(option.value)} ${option.label}`}
+                          disabled={isSelectionDisabled}
+                          aria-selected={isSelected}
+                          onSelect={() => handleSelect(option)}
+                        >
+                          {selectionMode === 'multiple' ? (
+                            <span
+                              aria-hidden='true'
+                              className={cn(
+                                'border-primary flex size-4 items-center justify-center rounded-sm border',
+                                isSelected
+                                  ? 'bg-primary text-primary-foreground'
+                                  : 'opacity-50 [&_svg]:invisible'
+                              )}
+                            >
+                              <Icons.check className='size-4 text-primary-foreground' />
+                            </span>
+                          ) : (
+                            <span
+                              aria-hidden='true'
+                              className={cn(
+                                'col-start-2 row-start-1 flex size-4 items-center justify-center',
+                                !isSelected && '[&_svg]:invisible'
+                              )}
+                            >
+                              <Icons.check className='size-4 text-current' />
+                            </span>
+                          )}
+                        </ChoiceOption>
+                      );
+                    })}
+                  </CommandGroup>
+                ))}
+                {loadMoreVisible ? (
+                  <div
+                    data-slot='choice-combobox-load-more-sentinel'
+                    role={loadMoreLoading ? 'status' : undefined}
+                    aria-live={loadMoreLoading ? 'polite' : undefined}
+                    aria-hidden={loadMoreLoading ? undefined : true}
+                    className={cn(
+                      'pointer-events-none w-full',
+                      loadMoreLoading
+                        ? 'flex h-8 items-center justify-center gap-2 text-xs text-muted-foreground'
+                        : 'h-px'
+                    )}
+                  >
+                    {loadMoreLoading ? (
+                      <>
+                        <Spinner aria-hidden='true' />
+                        <span>{loadMore?.label ?? loadingText}</span>
+                      </>
+                    ) : null}
+                  </div>
                 ) : null}
               </div>
-            ) : null}
+              {allowEmpty && selectedValues.size > 0 ? (
+                <div className='shrink-0'>
+                  <CommandSeparator alwaysRender />
+                  <CommandGroup>
+                    <CommandItem onSelect={handleClear} className='justify-center text-center'>
+                      {clearLabel}
+                    </CommandItem>
+                  </CommandGroup>
+                </div>
+              ) : null}
+            </div>
           </CommandList>
           {isError && filteredOptions.length > 0 ? (
             <div role='alert' className='border-t px-3 py-2 text-sm text-destructive'>

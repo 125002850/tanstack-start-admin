@@ -3,9 +3,11 @@ import type { ApiClientError } from '@oig/react-query-generator/core';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
+import { createEnableDisableRowAction } from '@/components/data-table/actions/enable-disable-row-action';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { DataTable } from '@/components/data-table/core/data-table';
+import { createDataTableQueryStatus } from '@/components/data-table/feedback/data-table-query-status';
 import { DataTableToolbar } from '@/components/data-table/toolbar/data-table-toolbar';
 import { useConfirmAction } from '@/hooks/use-confirm-action';
 import { type DataTableDslCondition, useDslDataTable } from '@/hooks/use-data-table';
@@ -103,8 +105,7 @@ export function DictionaryItemsPanel({
         )
       },
       {
-        label: '切换状态',
-        icon: <Icons.power className='size-4' />,
+        ...createEnableDisableRowAction((item: DictionaryItemRecord) => item.status === 'enable'),
         onClick: onToggleItemStatus
       },
       {
@@ -250,26 +251,22 @@ export function DictionaryItemsPanel({
           loadingSkeleton={{}}
           getSelectedRows={getSelectedRows}
           {...refreshProps}
-          getStatusConfig={({ rows, hasFilters, isLoading }) => {
-            if (!record) {
-              return {
-                type: 'onboarding',
-                title: '请先选择字典类型',
-                description: '左侧选择后可查看并维护当前字典类型'
-              };
-            }
-            if (!rows.length && !isLoading) {
-              if (hasFilters) {
-                return {
-                  type: 'empty',
-                  title: '未找到匹配的字典项',
-                  description: '尝试调整字典项编码或名称筛选条件。'
-                };
-              }
-
-              return { type: 'empty', title: '当前字典类型暂无字典项', description: '' };
-            }
-          }}
+          getStatusConfig={
+            record
+              ? createDataTableQueryStatus(queryState.error, {
+                  errorTitle: '字典项加载失败',
+                  empty: { title: '当前字典类型暂无字典项', description: '' },
+                  filteredEmpty: {
+                    title: '未找到匹配的字典项',
+                    description: '尝试调整字典项编码或名称筛选条件。'
+                  }
+                })
+              : () => ({
+                  type: 'onboarding',
+                  title: '请先选择字典类型',
+                  description: '左侧选择后可查看并维护当前字典类型'
+                })
+          }
         >
           <DataTableToolbar table={table} isQuerying={queryState.isFetching} />
         </DataTable>

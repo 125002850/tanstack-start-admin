@@ -29,7 +29,11 @@ import { SharedFoundationExamples } from './shared-foundation-examples';
 
 const choices = [
   { value: 'A', label: '候选 A' },
-  { value: 'B', label: '候选 B' }
+  { value: 'B', label: '候选 B' },
+  ...Array.from({ length: 32 }, (_, index) => ({
+    value: String(index),
+    label: '扩展选项 ' + index
+  }))
 ];
 const picture = (fill: string) =>
   `data:image/svg+xml,${encodeURIComponent(

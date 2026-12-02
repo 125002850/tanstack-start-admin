@@ -7,9 +7,11 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { toast } from 'sonner';
 
 import { Icons } from '@/components/icons';
+import { createEnableDisableRowAction } from '@/components/data-table/actions/enable-disable-row-action';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
 import { DataTable } from '@/components/data-table/core/data-table';
+import { createDataTableQueryStatus } from '@/components/data-table/feedback/data-table-query-status';
 import type { DataTableAction } from '@/types/data-table';
 import { createDataTableColumnDsl } from '@/components/data-table/columns/data-table-column-factory';
 import type { DataTableRowAction } from '@/types/data-table';
@@ -287,8 +289,9 @@ function ScheduleCenterContent() {
         }
       },
       {
-        label: '切换状态',
-        icon: <Icons.power className='size-4' />,
+        ...createEnableDisableRowAction(
+          (row: ScheduleJobRecord) => row.status === ScheduleJobRspDTOStatus.enable
+        ),
         disabled: (row) =>
           row.id == null ||
           enableMutation.isPending ||
@@ -382,22 +385,14 @@ function ScheduleCenterContent() {
             isLoading={isInitialLoading}
             tableActions={tableActions}
             {...refreshProps}
-            getStatusConfig={({ rows, hasFilters, isLoading: isTableLoading }) => {
-              if (!rows.length && !isTableLoading) {
-                if (!hasFilters) {
-                  return {
-                    type: 'empty',
-                    title: '暂无定时任务',
-                    description: '新增任务后可在这里管理。'
-                  };
-                }
-                return {
-                  type: 'empty',
-                  title: '未找到匹配的任务',
-                  description: '尝试调整任务名称或编码筛选条件。'
-                };
+            getStatusConfig={createDataTableQueryStatus(queryState.error, {
+              errorTitle: '定时任务加载失败',
+              empty: { title: '暂无定时任务', description: '新增任务后可在这里管理。' },
+              filteredEmpty: {
+                title: '未找到匹配的任务',
+                description: '尝试调整任务名称或编码筛选条件。'
               }
-            }}
+            })}
           >
             <DataTableToolbar table={table} isQuerying={queryState.isFetching} />
           </DataTable>

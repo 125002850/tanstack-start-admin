@@ -77,7 +77,7 @@ describe('DataTable remote choice editor', () => {
       );
     });
 
-    const optionList = document.querySelector<HTMLElement>('[data-slot="command-list"]');
+    const optionList = document.querySelector<HTMLElement>('[data-slot="choice-combobox-options"]');
     expect(optionList).not.toBeNull();
     Object.defineProperties(optionList!, {
       clientHeight: { configurable: true, value: 120 },
@@ -177,7 +177,7 @@ describe('DataTable remote choice editor', () => {
       );
     });
     expect(screen.queryByRole('option', { name: '李四' })).not.toBeInTheDocument();
-    const optionList = document.querySelector<HTMLElement>('[data-slot="command-list"]');
+    const optionList = document.querySelector<HTMLElement>('[data-slot="choice-combobox-options"]');
     expect(optionList).not.toBeNull();
     Object.defineProperties(optionList!, {
       clientHeight: { configurable: true, value: 120 },
