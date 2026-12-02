@@ -10,6 +10,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 
+import { useWorkspaceDirtyGuard } from '@/features/workspace-tabs/hooks/use-workspace-dirty-guard';
+import { WorkspaceDirtyGuardDialog } from '@/features/workspace-tabs/components/workspace-dirty-guard-dialog';
 import { useFormStepper } from '../hooks/use-form-stepper';
 
 const configFormSchema = z.object({
@@ -180,13 +182,15 @@ export default function MultiStepConfigForm() {
       onDynamic: currentValidator as typeof configFormSchema,
       onDynamicAsyncDebounceMs: 500
     },
-    onSubmit: () => {
+    onSubmit: ({ value, formApi }) => {
+      formApi.reset(value);
       toast.success('配置项创建成功！');
     }
   });
 
   const isDefault = useStore(form.store, (state) => state.isDefaultValue);
   const formValues = useStore(form.store, (state) => state.values);
+  const guard = useWorkspaceDirtyGuard(!isDefault, { subject: '多步骤表单' });
 
   const groups: Record<number, React.ReactNode> = {
     1: (
@@ -289,6 +293,12 @@ export default function MultiStepConfigForm() {
           </div>
         </div>
       </form.Form>
+      <WorkspaceDirtyGuardDialog
+        subject='多步骤表单'
+        confirmState={guard.confirmState}
+        onCancel={guard.cancelDiscard}
+        onConfirm={guard.confirmDiscard}
+      />
     </form.AppForm>
   );
 }

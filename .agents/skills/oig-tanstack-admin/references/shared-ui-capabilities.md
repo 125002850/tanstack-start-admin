@@ -52,6 +52,8 @@ columnDsl.field('categoryCode', '分类', {
 
 `useWorkspaceDirtyGuard(dirty)` 位于 `features/workspace-tabs/hooks/use-workspace-dirty-guard`，复用现有 `dirty / closeGuard` 生命周期协议，覆盖路由离开、浏览器离开和页签关闭、刷新。确认状态由 `WorkspaceDirtyGuardDialog` 展示，业务通过 `subject` 提供对象名称。
 
+- 保活页签切换时保留内存中的草稿和步骤。工作区层统一确认关闭、刷新及离开工作台，隐藏页也参与确认。
+- 同一路径可通过 `workspace.draftSourceSearchKey` 声明一个标识草稿来源的查询字段。切换该字段前确认，确认后重新挂载目标草稿页。
 - 取消确认保留表单和页签，不追加“无法关闭”的警告通知。
 - 保存成功后先更新业务脏状态基线；需要立即程序化跳转时可调用 `release()` 解除当前保护。
 - 关闭其他或全部页签继续由 workspace 逐个询问 guard；该 hook 不代替业务保存和草稿管理。

@@ -2,6 +2,7 @@ import * as React from 'react';
 import { useBlocker } from '@tanstack/react-router';
 
 import { useWorkspacePageLifecycle } from '@/features/workspace-tabs/hooks/use-workspace-page';
+import { useWorkspaceTabStore } from '../utils/store';
 
 export type WorkspaceDirtyConfirmState =
   | { readonly kind: 'navigate' }
@@ -11,8 +12,25 @@ export type WorkspaceDirtyConfirmState =
       readonly reason: 'close-current' | 'close-other' | 'close-all';
     };
 
-export function useWorkspaceDirtyGuard(dirty: boolean) {
+export interface WorkspaceDirtyConfirmOptions {
+  readonly subject?: string;
+  readonly testId?: string;
+}
+
+export const WorkspaceDiscardContext = React.createContext<
+  | ((state: WorkspaceDirtyConfirmState, options: WorkspaceDirtyConfirmOptions) => Promise<boolean>)
+  | null
+>(null);
+
+export function useWorkspaceDirtyGuard(
+  dirty: boolean,
+  { subject, testId }: WorkspaceDirtyConfirmOptions = {}
+) {
   const { tabId, updateLifecycle } = useWorkspacePageLifecycle();
+  const requestDiscard = React.useContext(WorkspaceDiscardContext);
+  const requestWorkspaceDiscard = useWorkspaceTabStore.getState().tabs[tabId]?.keepAlive
+    ? requestDiscard
+    : null;
   const dirtyRef = React.useRef(dirty);
   dirtyRef.current = dirty;
   const resolveCloseRef = React.useRef<((keep: boolean) => void) | null>(null);
@@ -21,6 +39,7 @@ export function useWorkspaceDirtyGuard(dirty: boolean) {
   } | null>(null);
 
   const blocker = useBlocker({
+    disabled: requestWorkspaceDiscard !== null,
     shouldBlockFn: () => dirtyRef.current,
     withResolver: true,
     enableBeforeUnload: () => dirtyRef.current
@@ -54,18 +73,37 @@ export function useWorkspaceDirtyGuard(dirty: boolean) {
       if (!dirtyRef.current) {
         return true;
       }
+      if (requestWorkspaceDiscard) {
+        return requestWorkspaceDiscard(
+          context.reason === 'refresh'
+            ? { kind: 'refresh' }
+            : { kind: 'close', reason: context.reason },
+          { subject, testId }
+        );
+      }
       return new Promise<boolean>((resolve) => {
         resolveCloseRef.current = resolve;
         setCloseConfirm({ reason: context.reason });
       });
     },
-    []
+    [requestWorkspaceDiscard, subject, testId]
   );
 
   React.useEffect(() => {
-    updateLifecycle({ dirty, closeGuard });
-    return () => updateLifecycle({ dirty: false, closeGuard: () => true });
-  }, [dirty, closeGuard, updateLifecycle]);
+    updateLifecycle({ dirty, closeGuard, protectWorkspaceLeave: requestWorkspaceDiscard !== null });
+    return () => {
+      const state = useWorkspaceTabStore.getState();
+      if (!state.tabs[tabId]) return;
+      // Activity 失活会清理 Effects，隐藏页仍需接受关闭保护和 LRU 脏页保护。
+      if (
+        requestWorkspaceDiscard &&
+        state.activeId !== tabId &&
+        !state.disabledKeepAliveIds.has(tabId)
+      )
+        return;
+      updateLifecycle({ dirty: false, closeGuard: () => true, protectWorkspaceLeave: false });
+    };
+  }, [dirty, closeGuard, requestWorkspaceDiscard, tabId, updateLifecycle]);
 
   const release = React.useCallback(() => {
     dirtyRef.current = false;

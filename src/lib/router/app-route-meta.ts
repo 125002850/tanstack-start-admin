@@ -44,6 +44,8 @@ export interface AppPageData {
 export interface AppRouteWorkspaceData {
   tagEnabled?: boolean;
   keepAlive?: boolean;
+  /** A scalar search field identifying the source of a draft at this path. */
+  draftSourceSearchKey?: string;
   closable?: boolean;
   instanceStrategy?: 'global' | 'by-params';
   refreshPolicy?: 'query-invalidate';

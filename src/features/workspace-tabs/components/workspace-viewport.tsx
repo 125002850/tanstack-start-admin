@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { WorkspacePageDescriptor, WorkspacePageLifecyclePatch } from '../types';
+import type { WorkspacePageDescriptor, WorkspacePageLifecyclePatch, WorkspaceTab } from '../types';
 import { useWorkspaceTabStore } from '../utils/store';
 import { useWorkspacePageRegistryStore } from '../utils/page-registry';
 import {
@@ -33,35 +33,36 @@ export function WorkspaceViewport() {
   const activeId = useWorkspaceTabStore((s) => s.activeId);
   const pageDescriptors = useWorkspacePageRegistryStore((s) => s.descriptors);
   const disabledKeepAliveIds = useWorkspaceTabStore((s) => s.disabledKeepAliveIds);
-  const previousActiveIdRef = React.useRef(activeId);
+  const activeInstanceKey = activeId ? (tabs[activeId]?.instanceKey ?? activeId) : null;
+  const previousActiveRef = React.useRef({ id: activeId, instanceKey: activeInstanceKey });
 
   const useIsomorphicLayoutEffect =
     typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 
   useIsomorphicLayoutEffect(() => {
-    if (previousActiveIdRef.current && previousActiveIdRef.current !== activeId) {
-      dismissWorkspacePageOverlays(previousActiveIdRef.current);
+    const previous = previousActiveRef.current;
+    if (previous.id && previous.instanceKey !== activeInstanceKey) {
+      dismissWorkspacePageOverlays(previous.id);
     }
 
-    previousActiveIdRef.current = activeId;
-  }, [activeId]);
+    previousActiveRef.current = { id: activeId, instanceKey: activeInstanceKey };
+  }, [activeId, activeInstanceKey]);
 
   const entries = React.useMemo(() => {
     const result: Array<{
       tagId: string;
       descriptor: WorkspacePageDescriptor;
       active: boolean;
+      instanceKey: string;
     }> = [];
 
     for (const [tagId, tab] of Object.entries(tabs)) {
       const desc = pageDescriptors[tagId];
       if (!desc) continue;
 
-      const isActive = tagId === activeId;
-      if (isActive) {
-        result.push({ tagId, descriptor: desc, active: true });
-      } else if (tab.keepAlive && !disabledKeepAliveIds.has(tagId)) {
-        result.push({ tagId, descriptor: desc, active: false });
+      const active = tagId === activeId;
+      if (active || (tab.keepAlive && !disabledKeepAliveIds.has(tagId))) {
+        result.push({ tagId, descriptor: desc, active, instanceKey: getPageInstanceKey(tab) });
       }
     }
 
@@ -73,13 +74,13 @@ export function WorkspaceViewport() {
   return (
     <>
       {/* V2 page instances: active visible, inactive keep-alive hidden */}
-      {entries.map(({ tagId, descriptor, active }) => (
+      {entries.map(({ tagId, descriptor, active, instanceKey }) => (
         <WorkspaceSlotErrorBoundary
-          key={`${tabs[tagId]?.instanceKey ?? tagId}:${tabs[tagId]?.renderVersion ?? 0}`}
+          key={instanceKey}
           tagId={tagId}
           fallback={descriptor.errorFallback ?? renderDefaultWorkspaceFallback}
         >
-          <PageContextProvider active={active} tagId={tagId}>
+          <PageContextProvider active={active} tagId={tagId} instanceKey={instanceKey}>
             <React.Suspense fallback={active ? <RouterSuspenseProgressSignal /> : null}>
               <PageRenderer render={descriptor.render} hidden={!active} tagId={tagId} />
             </React.Suspense>
@@ -135,20 +136,30 @@ function WorkspacePageOverlayRoot({
   );
 }
 
+function getPageInstanceKey(tab: WorkspaceTab) {
+  return `${tab.instanceKey ?? tab.id}:${tab.renderVersion ?? 0}`;
+}
+
 function PageContextProvider({
   active,
   children,
-  tagId
+  tagId,
+  instanceKey
 }: {
   active: boolean;
   children: React.ReactNode;
   tagId: string;
+  instanceKey: string;
 }) {
   const updateLifecycle = React.useCallback(
     (patch: WorkspacePageLifecyclePatch) => {
-      useWorkspaceTabStore.getState().updateLifecycle(tagId, patch);
+      const workspace = useWorkspaceTabStore.getState();
+      const tab = workspace.tabs[tagId];
+      if (tab && getPageInstanceKey(tab) === instanceKey) {
+        workspace.updateLifecycle(tagId, patch);
+      }
     },
-    [tagId]
+    [instanceKey, tagId]
   );
 
   const lifecycleValue = React.useMemo(
