@@ -87,6 +87,7 @@ function PopulatedBody<TData>({
     () => ({
       tableOptions,
       treeEnabled,
+      measureRowHeight: virtualization?.measureRowHeight,
       columnDragMotionById,
       isColumnDragging,
       getCellSelectionProps,
@@ -96,6 +97,7 @@ function PopulatedBody<TData>({
     [
       tableOptions,
       treeEnabled,
+      virtualization?.measureRowHeight,
       columnDragMotionById,
       getCellSelectionProps,
       isColumnDragging,

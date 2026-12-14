@@ -16,6 +16,8 @@ export interface DataTableVirtualizationOptions {
   /** 默认 auto：可见非固定列达到 columnCountThreshold 时启用；固定列始终渲染。 */
   columnVirtualizationMode?: DataTableVirtualizationMode;
   estimateRowHeight?: number;
+  /** 开启后按实际内容测量虚拟行，未渲染的行使用预估高度。 */
+  measureRowHeight?: boolean;
   overscan?: number;
   rowCountThreshold?: number;
   columnCountThreshold?: number;
@@ -32,6 +34,8 @@ export interface DataTableResolvedColumnVirtualizationOptions {
 export interface DataTableResolvedVirtualizationOptions {
   enabled: boolean;
   estimateRowHeight?: number;
+  /** 开启后按实际内容测量虚拟行，未渲染的行使用预估高度。 */
+  measureRowHeight?: boolean;
   overscan?: number;
   rowCountThreshold?: number;
   column: DataTableResolvedColumnVirtualizationOptions;

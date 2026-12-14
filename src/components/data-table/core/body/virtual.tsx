@@ -1,6 +1,7 @@
 import type { Row } from '@tanstack/react-table';
 import { memo } from 'react';
 
+import { DATA_TABLE_ROW_HEIGHT_PX } from '@/config/data-table';
 import { TableBody, TableRow } from '@/components/ui/table';
 import type { DataTableColumnVirtualWindow } from '@/components/data-table/virtualization/types';
 import { useHeaderWidths } from '@/components/data-table/virtualization/use-header-widths';
@@ -18,6 +19,7 @@ function VirtualBodyRow<TData>({
   index,
   start,
   size,
+  measureRow,
   enableZebraStriping,
   useTransformFreeRows,
   columnVirtualWindow,
@@ -27,6 +29,7 @@ function VirtualBodyRow<TData>({
 }: DataTableVirtualBodyRowProps<TData>) {
   return (
     <TableRow
+      ref={measureRow}
       data-tree-row-id={cellServices.treeEnabled ? row.id : undefined}
       data-tree-depth={cellServices.treeEnabled ? row.depth : undefined}
       data-index={index}
@@ -43,11 +46,12 @@ function VirtualBodyRow<TData>({
       style={{
         position: 'absolute',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: measureRow ? 'stretch' : 'center',
         top: useTransformFreeRows ? `${start}px` : 0,
         left: 0,
         width: '100%',
-        height: `${size}px`,
+        height: measureRow ? undefined : `${size}px`,
+        minHeight: measureRow ? DATA_TABLE_ROW_HEIGHT_PX : undefined,
         transform: useTransformFreeRows ? undefined : `translateY(${start}px)`
       }}
       data-virtual-row-positioning={useTransformFreeRows ? 'top' : 'transform'}
@@ -127,6 +131,7 @@ export function VirtualBody<TData>({
             index={virtualRow.index}
             start={virtualRow.start}
             size={virtualRow.size}
+            measureRow={cellServices.measureRowHeight ? virtualizer.measureElement : undefined}
             enableZebraStriping={enableZebraStriping}
             useTransformFreeRows={useTransformFreeRows}
             columnVirtualWindow={columnVirtualWindow}

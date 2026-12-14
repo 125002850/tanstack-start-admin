@@ -129,7 +129,7 @@ function CellFrame<TData>({
       ? {
           display: 'flex',
           alignItems: 'center',
-          height: '100%',
+          height: services.measureRowHeight ? 'auto' : '100%',
           width: measuredWidth ?? pinningStyle.width ?? cell.column.getSize()
         }
       : {}),
