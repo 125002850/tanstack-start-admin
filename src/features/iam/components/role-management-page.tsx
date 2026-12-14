@@ -149,7 +149,7 @@ export default function RoleManagementPage() {
       toast.success('角色已更新');
     }
   });
-  const statusMutation = useMutation({
+  const { mutateAsync: changeRoleStatus } = useMutation({
     mutationFn: (request: Parameters<typeof iamRoleStatusUpdate>[0]) =>
       iamRoleStatusUpdate(request),
     onSuccess: async () => {
@@ -157,7 +157,7 @@ export default function RoleManagementPage() {
       toast.success('角色状态已更新');
     }
   });
-  const deleteMutation = useMutation({
+  const { mutateAsync: deleteRole } = useMutation({
     mutationFn: (request: Parameters<typeof iamRoleDelete>[0]) => iamRoleDelete(request),
     onSuccess: async () => {
       await invalidateRoleQueries(queryClient);
@@ -216,7 +216,7 @@ export default function RoleManagementPage() {
         },
         onClick: async (role) => {
           if (!role.roleId) return;
-          await statusMutation.mutateAsync({
+          await changeRoleStatus({
             roleId: role.roleId,
             status: nextStatus(role.status)
           });
@@ -235,11 +235,11 @@ export default function RoleManagementPage() {
         },
         onClick: async (role) => {
           if (!role.roleId) return;
-          await deleteMutation.mutateAsync({ roleId: role.roleId });
+          await deleteRole({ roleId: role.roleId });
         }
       }
     ],
-    [deleteMutation, statusMutation]
+    [deleteRole, changeRoleStatus]
   );
 
   const tableActions = React.useMemo<DataTableAction<RoleRspDTO>[]>(

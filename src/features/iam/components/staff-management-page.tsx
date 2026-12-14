@@ -481,7 +481,7 @@ export default function StaffManagementPage() {
       toast.success('员工已更新');
     }
   });
-  const deleteMutation = useMutation({
+  const { mutateAsync: deleteStaff } = useMutation({
     mutationFn: (request: Parameters<typeof iamStaffDelete>[0]) => iamStaffDelete(request),
     onSuccess: async () => {
       await invalidateStaffQueries(queryClient);
@@ -547,11 +547,11 @@ export default function StaffManagementPage() {
         },
         onClick: async (staff) => {
           if (!getStaffOperationAccess(staff).canDelete || staff.staffId == null) return;
-          await deleteMutation.mutateAsync({ staffId: staff.staffId });
+          await deleteStaff({ staffId: staff.staffId });
         }
       }
     ],
-    [deleteMutation, getStaffOperationAccess]
+    [deleteStaff, getStaffOperationAccess]
   );
 
   // 新增动作不读取行上下文；保留 API DTO 契约后适配到表格视图模型。

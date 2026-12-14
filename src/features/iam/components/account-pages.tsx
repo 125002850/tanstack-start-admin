@@ -101,7 +101,7 @@ export function AccountPasswordForm({
   const oldPasswordId = React.useId();
   const newPasswordId = React.useId();
   const confirmPasswordId = React.useId();
-  const mutation = useMutation({
+  const { mutate: changePassword, isPending: changePasswordIsPending } = useMutation({
     mutationFn: () => changeCurrentPassword({ oldPassword, newPassword }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: getIamMeQueryOptions().queryKey });
@@ -128,9 +128,9 @@ export function AccountPasswordForm({
         toast.error('两次输入的新密码不一致');
         return;
       }
-      mutation.mutate();
+      changePassword();
     },
-    [confirmPassword, mutation, newPassword, oldPassword]
+    [confirmPassword, changePassword, newPassword, oldPassword]
   );
 
   return (
@@ -174,7 +174,7 @@ export function AccountPasswordForm({
             取消
           </Button>
         )}
-        <Button type='submit' disabled={mutation.isPending}>
+        <Button type='submit' disabled={changePasswordIsPending}>
           保存密码
         </Button>
       </div>

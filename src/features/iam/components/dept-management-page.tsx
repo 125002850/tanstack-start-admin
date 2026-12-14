@@ -59,7 +59,7 @@ export default function DeptManagementPage() {
       toast.success('部门已更新');
     }
   });
-  const statusMutation = useMutation({
+  const { mutateAsync: changeDeptStatus } = useMutation({
     mutationFn: (request: Parameters<typeof iamDeptStatusUpdate>[0]) =>
       iamDeptStatusUpdate(request),
     onSuccess: async () => {
@@ -67,7 +67,7 @@ export default function DeptManagementPage() {
       toast.success('部门状态已更新');
     }
   });
-  const deleteMutation = useMutation({
+  const { mutateAsync: deleteDept } = useMutation({
     mutationFn: (request: Parameters<typeof iamDeptDelete>[0]) => iamDeptDelete(request),
     onSuccess: async () => {
       await invalidateDeptTree(queryClient);
@@ -78,20 +78,20 @@ export default function DeptManagementPage() {
   const handleToggleStatus = React.useCallback(
     async (dept: DeptRspDTO) => {
       if (!dept.deptId) return;
-      await statusMutation.mutateAsync({
+      await changeDeptStatus({
         deptId: dept.deptId,
         status: nextStatus(dept.status)
       });
     },
-    [statusMutation]
+    [changeDeptStatus]
   );
 
   const handleDeleteDept = React.useCallback(
     async (dept: DeptRspDTO) => {
       if (!dept.deptId) return;
-      await deleteMutation.mutateAsync({ deptId: dept.deptId });
+      await deleteDept({ deptId: dept.deptId });
     },
-    [deleteMutation]
+    [deleteDept]
   );
 
   return (

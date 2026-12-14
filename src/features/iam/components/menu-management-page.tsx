@@ -242,7 +242,7 @@ export default function MenuManagementPage() {
       toast.success('菜单已更新');
     }
   });
-  const enablePageCacheMutation = useMutation({
+  const { mutateAsync: enablePageCache, isPending: enablePageCacheIsPending } = useMutation({
     mutationFn: async (menus: readonly MenuRspDTO[]) => {
       await Promise.all(menus.map((menu) => iamMenuUpdate(toMenuUpdateRequest(menu, true))));
     },
@@ -251,7 +251,7 @@ export default function MenuManagementPage() {
     },
     onSettled: () => invalidateMenuTree(queryClient)
   });
-  const statusMutation = useMutation({
+  const { mutateAsync: changeMenuStatus } = useMutation({
     mutationFn: (request: Parameters<typeof iamMenuStatusUpdate>[0]) =>
       iamMenuStatusUpdate(request),
     onSuccess: async () => {
@@ -259,7 +259,7 @@ export default function MenuManagementPage() {
       toast.success('菜单状态已更新');
     }
   });
-  const deleteMutation = useMutation({
+  const { mutateAsync: deleteMenu } = useMutation({
     mutationFn: (request: Parameters<typeof iamMenuDelete>[0]) => iamMenuDelete(request),
     onSuccess: async () => {
       await invalidateMenuTree(queryClient);
@@ -276,13 +276,13 @@ export default function MenuManagementPage() {
         cancelText: '取消',
         run: async (menu) => {
           if (!menu.menuId) return;
-          await statusMutation.mutateAsync({
+          await changeMenuStatus({
             menuId: menu.menuId,
             status: nextStatus(menu.status)
           });
         }
       }),
-    [statusMutation, withConfirm]
+    [changeMenuStatus, withConfirm]
   );
   const confirmMenuDelete = React.useMemo(
     () =>
@@ -293,10 +293,10 @@ export default function MenuManagementPage() {
         cancelText: '取消',
         run: async (menu) => {
           if (!menu.menuId) return;
-          await deleteMutation.mutateAsync({ menuId: menu.menuId });
+          await deleteMenu({ menuId: menu.menuId });
         }
       }),
-    [deleteMutation, withConfirm]
+    [deleteMenu, withConfirm]
   );
   const confirmEnablePageCache = React.useMemo(
     () =>
@@ -306,10 +306,10 @@ export default function MenuManagementPage() {
         confirmText: '开启',
         cancelText: '取消',
         run: async (menus) => {
-          await enablePageCacheMutation.mutateAsync(menus);
+          await enablePageCache(menus);
         }
       }),
-    [enablePageCacheMutation, withPageCacheConfirm]
+    [enablePageCache, withPageCacheConfirm]
   );
   return (
     <>
@@ -339,7 +339,7 @@ export default function MenuManagementPage() {
             record={selectedMenu}
             parentMenuName={selectedMenuParentName}
             canManage={canManageMenu}
-            isEnablingPageCache={enablePageCacheMutation.isPending}
+            isEnablingPageCache={enablePageCacheIsPending}
             onCreateChild={() => selectedMenu && openCreateMenu(selectedMenu, 'MENU')}
             onEdit={() => selectedMenu && openEditMenu(selectedMenu)}
             onToggleStatus={() => selectedMenu && confirmMenuStatus(selectedMenu)}
