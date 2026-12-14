@@ -20,6 +20,7 @@ import { MultipleChoiceCombobox } from '@/components/ui/choice-combobox';
 import { Input } from '@/components/ui/input';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { createDataTableColumnDsl } from '@/components/data-table/columns/data-table-column-factory';
+import { DataTableViewOptions } from '@/components/data-table/toolbar/data-table-view-options';
 import { DataTableContent } from '@/components/data-table/core/data-table-content';
 import { useDataTable } from '@/hooks/use-data-table';
 import { useFormErrorNavigation } from '@/hooks/use-form-error-navigation';
@@ -153,6 +154,9 @@ function ExamplePage() {
       <ErrorNavigationExample />
       <DirtyExample />
       <TextDiff before={'{\n  "name": "old"\n}'} after={'{\n  "name": "new"\n}'} language='json' />
+      <div data-testid='virtual-columns'>
+        <DataTableViewOptions table={table} />
+      </div>
       <DataTableContent
         table={table}
         label='虚拟明细表'
