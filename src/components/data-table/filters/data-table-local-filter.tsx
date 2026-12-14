@@ -115,7 +115,10 @@ export function DataTableLocalFilter<TData, TValue>({
   runtime,
   title
 }: DataTableLocalFilterProps<TData, TValue>) {
-  const [open, setOpen] = React.useState(false);
+  const [openScope, setOpenScope] = React.useState<string | null>(null);
+  const scope = runtime.scopeKey ?? '';
+  const open = openScope === scope;
+  if (openScope !== null && !open) setOpenScope(null);
   const [keyword, setKeyword] = React.useState('');
   const selectAllId = React.useId();
   const deferredKeyword = React.useDeferredValue(keyword);
@@ -182,7 +185,7 @@ export function DataTableLocalFilter<TData, TValue>({
   };
 
   const handleOpenChange = (nextOpen: boolean) => {
-    setOpen(nextOpen);
+    setOpenScope(nextOpen ? scope : null);
     if (nextOpen) setKeyword('');
   };
 

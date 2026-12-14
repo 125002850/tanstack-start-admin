@@ -154,6 +154,8 @@ export interface DataTableLocalColumnFilter {
 }
 
 export interface DataTableLocalFilteringRuntime {
+  /** 分页、排序、服务端筛选或编辑上下文改变时关闭旧面板。 */
+  scopeKey?: string;
   filters: readonly DataTableLocalColumnFilter[];
   getFilterOptions: (columnId: string) => readonly DataTableLocalFilterOption[];
   getFilterValue: (columnId: string) => DataTableLocalSetFilterValue | undefined;
