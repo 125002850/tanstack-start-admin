@@ -277,15 +277,27 @@ export function useDslDataTable<
   const [selectedSchemeId, setSelectedSchemeId] = React.useState<number>();
   const [selectedSchemeSnapshot, setSelectedSchemeSnapshot] = React.useState<string>();
   const tableRef = React.useRef<ReturnType<typeof useDataTable<TData>>['table'] | null>(null);
-  const schemeQuery = useQuery({
+  const {
+    data: schemeData,
+    isPending: loadingSchemes,
+    refetch: refetchSchemes
+  } = useQuery({
     ...listQuerySchemesQueryOptions({ sceneCode: sceneCode ?? 'disabled' }),
     enabled: isReady && Boolean(sceneCode)
   });
-  const createSchemeMutation = useMutation(createQuerySchemeMutationOptions());
-  const updateSchemeMutation = useMutation(updateQuerySchemeMutationOptions());
-  const deleteSchemeMutation = useMutation(deleteQuerySchemeMutationOptions());
-  const defaultSchemeMutation = useMutation(updateDefaultQuerySchemeMutationOptions());
-  const schemes = React.useMemo(() => resolveQuerySchemes(schemeQuery.data), [schemeQuery.data]);
+  const { mutateAsync: createScheme, isPending: createSchemeIsPending } = useMutation(
+    createQuerySchemeMutationOptions()
+  );
+  const { mutateAsync: updateScheme, isPending: updateSchemeIsPending } = useMutation(
+    updateQuerySchemeMutationOptions()
+  );
+  const { mutateAsync: deleteScheme, isPending: deleteSchemeIsPending } = useMutation(
+    deleteQuerySchemeMutationOptions()
+  );
+  const { mutateAsync: setDefaultScheme, isPending: setDefaultSchemeIsPending } = useMutation(
+    updateDefaultQuerySchemeMutationOptions()
+  );
+  const schemes = React.useMemo(() => resolveQuerySchemes(schemeData), [schemeData]);
   const advancedRuntimeRef = React.useRef<DataTableAdvancedSearchRuntime>({
     sceneCode: sceneCode ?? '',
     fields: [],
@@ -400,25 +412,12 @@ export function useDslDataTable<
   }, [sceneCode]);
 
   React.useEffect(() => {
-    if (
-      !sceneCode ||
-      !metadataReady ||
-      schemeHydrated ||
-      schemeQuery.isPending ||
-      !tableRef.current
-    )
+    if (!sceneCode || !metadataReady || schemeHydrated || loadingSchemes || !tableRef.current)
       return;
     const defaultScheme = schemes.find((scheme) => scheme.defaultScheme);
     if (defaultScheme) applyResolvedScheme(defaultScheme.id);
     setSchemeHydrated(true);
-  }, [
-    applyResolvedScheme,
-    metadataReady,
-    sceneCode,
-    schemeHydrated,
-    schemeQuery.isPending,
-    schemes
-  ]);
+  }, [applyResolvedScheme, metadataReady, sceneCode, schemeHydrated, loadingSchemes, schemes]);
 
   const applyCondition = React.useCallback(
     (condition?: DataTableDslCondition) => {
@@ -462,15 +461,15 @@ export function useDslDataTable<
   );
 
   const refreshSchemes = React.useCallback(async () => {
-    const result = await schemeQuery.refetch();
+    const result = await refetchSchemes();
     return resolveQuerySchemes(result.data);
-  }, [schemeQuery]);
+  }, [refetchSchemes]);
 
   const saveAs = React.useCallback(
     async (schemeName: string, defaultScheme: boolean) => {
       if (!sceneCode) return;
       const contentJson = getCurrentSchemeContentJson();
-      await createSchemeMutation.mutateAsync({
+      await createScheme({
         sceneCode,
         schemeName: schemeName.trim(),
         contentJson,
@@ -484,14 +483,14 @@ export function useDslDataTable<
       }
       toast.success('查询方案已保存');
     },
-    [createSchemeMutation, getCurrentSchemeContentJson, refreshSchemes, sceneCode]
+    [createScheme, getCurrentSchemeContentJson, refreshSchemes, sceneCode]
   );
 
   const overwriteSelected = React.useCallback(async () => {
     const selected = schemes.find((scheme) => scheme.id === selectedSchemeId);
     if (!selected) return;
     const contentJson = getCurrentSchemeContentJson();
-    await updateSchemeMutation.mutateAsync({
+    await updateScheme({
       id: selected.id,
       schemeName: selected.schemeName,
       contentJson,
@@ -500,20 +499,14 @@ export function useDslDataTable<
     await refreshSchemes();
     setSelectedSchemeSnapshot(contentJson);
     toast.success('查询方案已覆盖');
-  }, [
-    getCurrentSchemeContentJson,
-    refreshSchemes,
-    schemes,
-    selectedSchemeId,
-    updateSchemeMutation
-  ]);
+  }, [getCurrentSchemeContentJson, refreshSchemes, schemes, selectedSchemeId, updateScheme]);
 
   const renameSelected = React.useCallback(
     async (schemeName: string) => {
       const selected = schemes.find((scheme) => scheme.id === selectedSchemeId);
       if (!selected) return;
       const contentJson = selected.contentJson;
-      await updateSchemeMutation.mutateAsync({
+      await updateScheme({
         id: selected.id,
         schemeName: schemeName.trim(),
         contentJson,
@@ -523,30 +516,30 @@ export function useDslDataTable<
       setSelectedSchemeSnapshot(contentJson);
       toast.success('查询方案已更新');
     },
-    [refreshSchemes, schemes, selectedSchemeId, updateSchemeMutation]
+    [refreshSchemes, schemes, selectedSchemeId, updateScheme]
   );
 
   const deleteSelected = React.useCallback(async () => {
     const selected = schemes.find((scheme) => scheme.id === selectedSchemeId);
     if (!selected) return;
-    await deleteSchemeMutation.mutateAsync({ id: selected.id, version: selected.version });
+    await deleteScheme({ id: selected.id, version: selected.version });
     await refreshSchemes();
     setSelectedSchemeId(undefined);
     setSelectedSchemeSnapshot(undefined);
     toast.success('查询方案已删除');
-  }, [deleteSchemeMutation, refreshSchemes, schemes, selectedSchemeId]);
+  }, [deleteScheme, refreshSchemes, schemes, selectedSchemeId]);
 
   const setSelectedAsDefault = React.useCallback(
     async (enabled: boolean) => {
       if (!sceneCode) return;
-      await defaultSchemeMutation.mutateAsync({
+      await setDefaultScheme({
         sceneCode,
         ...(enabled && selectedSchemeId ? { schemeId: selectedSchemeId } : {})
       });
       await refreshSchemes();
       toast.success(enabled ? '已设为默认方案' : '已取消默认方案');
     },
-    [defaultSchemeMutation, refreshSchemes, sceneCode, selectedSchemeId]
+    [setDefaultScheme, refreshSchemes, sceneCode, selectedSchemeId]
   );
 
   const currentSchemeContentJson = getCurrentSchemeContentJson();
@@ -566,12 +559,12 @@ export function useDslDataTable<
     dirty: selectedSchemeSnapshot
       ? currentSchemeContentJson !== selectedSchemeSnapshot
       : hasCurrentConditions,
-    loadingSchemes: !metadataReady || schemeQuery.isPending,
+    loadingSchemes: !metadataReady || loadingSchemes,
     mutatingScheme:
-      createSchemeMutation.isPending ||
-      updateSchemeMutation.isPending ||
-      deleteSchemeMutation.isPending ||
-      defaultSchemeMutation.isPending,
+      createSchemeIsPending ||
+      updateSchemeIsPending ||
+      deleteSchemeIsPending ||
+      setDefaultSchemeIsPending,
     applyScheme,
     saveAs,
     overwriteSelected,

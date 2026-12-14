@@ -153,7 +153,7 @@ function ScheduleCenterContent() {
   }, []);
 
   const enableMutationOpts = systemScheduleJobEnableMutationOptions();
-  const enableMutation = useMutation<
+  const { mutateAsync: enableJob, isPending: enableJobIsPending } = useMutation<
     SystemScheduleJobEnableResponse,
     ApiClientError,
     SystemScheduleJobEnableRequest
@@ -170,7 +170,7 @@ function ScheduleCenterContent() {
   });
 
   const disableMutationOpts = systemScheduleJobDisableMutationOptions();
-  const disableMutation = useMutation<
+  const { mutateAsync: disableJob, isPending: disableJobIsPending } = useMutation<
     SystemScheduleJobDisableResponse,
     ApiClientError,
     SystemScheduleJobDisableRequest
@@ -191,15 +191,15 @@ function ScheduleCenterContent() {
       if (row.id == null) return;
       try {
         if (row.status === ScheduleJobRspDTOStatus.enable) {
-          await disableMutation.mutateAsync({ id: row.id });
+          await disableJob({ id: row.id });
         } else {
-          await enableMutation.mutateAsync({ id: row.id });
+          await enableJob({ id: row.id });
         }
       } catch {
         // mutation handles toast
       }
     },
-    [disableMutation, enableMutation]
+    [disableJob, enableJob]
   );
 
   const handleViewExecution = React.useCallback((job: ScheduleJobRecord) => {
@@ -212,7 +212,7 @@ function ScheduleCenterContent() {
   );
 
   const deleteMutationOpts = systemScheduleJobDeleteMutationOptions();
-  const deleteMutation = useMutation<
+  const { mutateAsync: deleteJob } = useMutation<
     SystemScheduleJobDeleteResponse,
     ApiClientError,
     SystemScheduleJobDeleteRequest
@@ -230,7 +230,11 @@ function ScheduleCenterContent() {
   });
 
   const triggerMutationOpts = systemScheduleJobTriggerMutationOptions();
-  const triggerMutation = useMutation<
+  const {
+    mutateAsync: triggerJob,
+    isSuccess: triggerJobIsSuccess,
+    submittedAt: triggerJobSubmittedAt
+  } = useMutation<
     SystemScheduleJobTriggerResponse,
     ApiClientError,
     SystemScheduleJobTriggerRequest
@@ -269,7 +273,7 @@ function ScheduleCenterContent() {
         },
         onClick: async (row: ScheduleJobRecord) => {
           if (row.id == null) return;
-          await triggerMutation.mutateAsync({ id: row.id });
+          await triggerJob({ id: row.id });
         }
       },
       {
@@ -294,8 +298,8 @@ function ScheduleCenterContent() {
         ),
         disabled: (row) =>
           row.id == null ||
-          enableMutation.isPending ||
-          disableMutation.isPending ||
+          enableJobIsPending ||
+          disableJobIsPending ||
           ![ScheduleJobRspDTOStatus.enable, ScheduleJobRspDTOStatus.disable].includes(row.status!),
         confirm: {
           title: (row) =>
@@ -321,17 +325,17 @@ function ScheduleCenterContent() {
             toast.error('启用状态的任务无法删除，请先停用');
             return;
           }
-          await deleteMutation.mutateAsync({ id: row.id });
+          await deleteJob({ id: row.id });
         }
       }
     ],
     [
       handleToggleStatus,
-      enableMutation.isPending,
-      disableMutation.isPending,
-      deleteMutation,
+      enableJobIsPending,
+      disableJobIsPending,
+      deleteJob,
       handleOpenEdit,
-      triggerMutation
+      triggerJob
     ]
   );
 
@@ -350,7 +354,7 @@ function ScheduleCenterContent() {
       refetchInterval: (query) =>
         executionPollInterval(
           query.state.data?.list?.map((job) => job.latestExecution),
-          triggerMutation.isSuccess ? triggerMutation.submittedAt : 0
+          triggerJobIsSuccess ? triggerJobSubmittedAt : 0
         ),
       refetchIntervalInBackground: false
     }),
@@ -417,7 +421,7 @@ function ScheduleCenterContent() {
         <ScheduleJobExecutionLogSheet
           job={execLogJob}
           open={execLogOpen}
-          triggeredAt={triggerMutation.isSuccess ? triggerMutation.submittedAt : 0}
+          triggeredAt={triggerJobIsSuccess ? triggerJobSubmittedAt : 0}
           onOpenChange={(open) => {
             setExecLogOpen(open);
             if (!open) setExecLogJob(null);

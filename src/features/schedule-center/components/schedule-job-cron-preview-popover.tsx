@@ -28,7 +28,14 @@ export function ScheduleJobCronPreviewPopover({
 
   const trimmedCron = cronExpression?.trim() ?? '';
 
-  const nextExecutionsMutation = useMutation<
+  const {
+    mutate: previewExecutions,
+    data,
+    isPending,
+    error,
+    isError,
+    isSuccess
+  } = useMutation<
     SystemScheduleJobNextExecutionsResponse,
     ApiClientError,
     SystemScheduleJobNextExecutionsRequest
@@ -36,8 +43,8 @@ export function ScheduleJobCronPreviewPopover({
 
   const handleFetch = React.useCallback(() => {
     if (!trimmedCron) return;
-    nextExecutionsMutation.mutate({ cronExpression: trimmedCron, count: 5 });
-  }, [trimmedCron, nextExecutionsMutation]);
+    previewExecutions({ cronExpression: trimmedCron, count: 5 });
+  }, [trimmedCron, previewExecutions]);
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
@@ -48,8 +55,6 @@ export function ScheduleJobCronPreviewPopover({
     },
     [handleFetch, trimmedCron]
   );
-
-  const { data, isPending, error, isError, isSuccess } = nextExecutionsMutation;
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>

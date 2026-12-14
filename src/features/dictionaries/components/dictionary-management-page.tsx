@@ -76,12 +76,12 @@ function DictionaryManagementContent() {
     dictionaryTypes[0] ??
     null;
 
-  const createTypeMutation = useMutation(systemDictGlobalTypeCreateMutationOptions());
-  const updateTypeMutation = useMutation(systemDictGlobalTypeUpdateMutationOptions());
-  const createItemMutation = useMutation(systemDictGlobalItemCreateMutationOptions());
-  const updateItemMutation = useMutation(systemDictGlobalItemUpdateMutationOptions());
-  const deleteItemMutation = useMutation(systemDictGlobalItemDeleteMutationOptions());
-  const deleteTypeMutation = useMutation(systemDictGlobalTypeDeleteMutationOptions());
+  const { mutateAsync: createType } = useMutation(systemDictGlobalTypeCreateMutationOptions());
+  const { mutateAsync: updateType } = useMutation(systemDictGlobalTypeUpdateMutationOptions());
+  const { mutateAsync: createItem } = useMutation(systemDictGlobalItemCreateMutationOptions());
+  const { mutateAsync: updateItem } = useMutation(systemDictGlobalItemUpdateMutationOptions());
+  const { mutateAsync: deleteItem } = useMutation(systemDictGlobalItemDeleteMutationOptions());
+  const { mutateAsync: deleteType } = useMutation(systemDictGlobalTypeDeleteMutationOptions());
   const invalidateDictionaryItems = React.useCallback(
     () =>
       queryClient.invalidateQueries({
@@ -94,50 +94,50 @@ function DictionaryManagementContent() {
   const handleTypeSubmit = React.useCallback(
     async (payload: DictionaryTypeMutationPayload) => {
       if (!('id' in payload)) {
-        await createTypeMutation.mutateAsync(payload);
+        await createType(payload);
         toast.success('字典类型已创建');
       } else {
-        await updateTypeMutation.mutateAsync(payload);
+        await updateType(payload);
         toast.success('字典类型已更新');
       }
       setSheetState(null);
     },
-    [createTypeMutation, updateTypeMutation]
+    [createType, updateType]
   );
 
   const handleItemSubmit = React.useCallback(
     async (payload: DictionaryItemMutationPayload) => {
       if ('id' in payload) {
-        await updateItemMutation.mutateAsync(payload);
+        await updateItem(payload);
         await invalidateDictionaryItems();
         toast.success('字典项已更新');
         return;
       }
 
-      await createItemMutation.mutateAsync(payload);
+      await createItem(payload);
       await invalidateDictionaryItems();
       toast.success('字典项已新增');
     },
-    [createItemMutation, invalidateDictionaryItems, updateItemMutation]
+    [createItem, invalidateDictionaryItems, updateItem]
   );
 
   const handleDelete = React.useCallback(
     async (item: DictionaryItemRecord) => {
       if (item.id === undefined) throw new Error('Missing dictionary item id');
-      await deleteItemMutation.mutateAsync({ ids: [item.id] });
+      await deleteItem({ ids: [item.id] });
       await invalidateDictionaryItems();
       toast.success('字典项已删除');
     },
-    [deleteItemMutation, invalidateDictionaryItems]
+    [deleteItem, invalidateDictionaryItems]
   );
 
   const handleBulkDelete = React.useCallback(
     async (payload: { ids: number[] }) => {
-      await deleteItemMutation.mutateAsync(payload);
+      await deleteItem(payload);
       await invalidateDictionaryItems();
       toast.success('已批量删除字典项');
     },
-    [deleteItemMutation, invalidateDictionaryItems]
+    [deleteItem, invalidateDictionaryItems]
   );
 
   const { withConfirm: withToggleItemConfirm, confirmDialog: toggleItemConfirmDialog } =
@@ -157,7 +157,7 @@ function DictionaryManagementContent() {
       const newStatus =
         record.status === DictStatus.ENABLE ? DictStatus.DISABLE : DictStatus.ENABLE;
       if (record.id === undefined) throw new Error('Missing dictionary item id');
-      await updateItemMutation.mutateAsync({
+      await updateItem({
         id: record.id,
         dictTypeCode: record.dictTypeCode!,
         dictItemCode: record.dictItemCode!,
@@ -187,11 +187,11 @@ function DictionaryManagementContent() {
       cancelText: '取消',
       run: async () => {
         if (selectedType.id === undefined) throw new Error('Missing dictionary type id');
-        await deleteTypeMutation.mutateAsync({ id: selectedType.id });
+        await deleteType({ id: selectedType.id });
         toast.success('字典类型已删除');
       }
     })();
-  }, [selectedType, selectedTypeItemTotal, deleteTypeMutation, withTypeDeleteConfirm]);
+  }, [selectedType, selectedTypeItemTotal, deleteType, withTypeDeleteConfirm]);
 
   return (
     <>

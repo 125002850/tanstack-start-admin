@@ -203,7 +203,7 @@ export default function ExportCenterManagementPage() {
   );
 
   const downloadMutationOpts = downloadExportRecordMutationOptions();
-  const downloadMutation = useMutation<
+  const { mutateAsync: requestDownload } = useMutation<
     DownloadExportRecordResponse,
     ApiClientError,
     DownloadExportRecordRequest
@@ -246,22 +246,23 @@ export default function ExportCenterManagementPage() {
   }, []);
 
   const batchDownloadMutationOpts = batchDownloadExportRecordsMutationOptions();
-  const batchDownloadMutation = useMutation<
-    BatchDownloadExportRecordsResponse,
-    ApiClientError,
-    BatchDownloadExportRecordsRequest
-  >({
-    ...batchDownloadMutationOpts,
-    onSuccess: async (...args) => {
-      await Promise.all([
-        batchDownloadMutationOpts.onSuccess?.(...args),
-        invalidateExportRecordListQueries()
-      ]);
-    },
-    onError: () => {
-      toast.error('批量下载失败');
-    }
-  });
+  const { mutateAsync: requestBatchDownload, isPending: requestBatchDownloadIsPending } =
+    useMutation<
+      BatchDownloadExportRecordsResponse,
+      ApiClientError,
+      BatchDownloadExportRecordsRequest
+    >({
+      ...batchDownloadMutationOpts,
+      onSuccess: async (...args) => {
+        await Promise.all([
+          batchDownloadMutationOpts.onSuccess?.(...args),
+          invalidateExportRecordListQueries()
+        ]);
+      },
+      onError: () => {
+        toast.error('批量下载失败');
+      }
+    });
 
   const handleDownload = React.useCallback(
     async (row: ExportRecordRecord) => {
@@ -282,7 +283,7 @@ export default function ExportCenterManagementPage() {
       }
 
       try {
-        const data = await downloadMutation.mutateAsync({
+        const data = await requestDownload({
           recordId: row.recordId
         });
 
@@ -296,7 +297,7 @@ export default function ExportCenterManagementPage() {
         toast.success('已获取下载地址');
       } catch {}
     },
-    [downloadMutation, getCachedDownloadUrl, setCachedDownloadUrl]
+    [requestDownload, getCachedDownloadUrl, setCachedDownloadUrl]
   );
 
   const handleBatchDownload = React.useCallback(
@@ -324,7 +325,7 @@ export default function ExportCenterManagementPage() {
       }
 
       try {
-        const data = await batchDownloadMutation.mutateAsync({
+        const data = await requestBatchDownload({
           ids: recordIds
         });
 
@@ -340,11 +341,11 @@ export default function ExportCenterManagementPage() {
         return false;
       }
     },
-    [batchDownloadMutation]
+    [requestBatchDownload]
   );
 
   const deleteMutationOpts = deleteExportRecordMutationOptions();
-  const deleteMutation = useMutation({
+  const { mutateAsync: deleteExports } = useMutation({
     ...deleteMutationOpts,
     onSuccess: async (...args) => {
       await Promise.all([
@@ -382,7 +383,7 @@ export default function ExportCenterManagementPage() {
           }
 
           try {
-            await deleteMutation.mutateAsync({ ids: [row.recordId] });
+            await deleteExports({ ids: [row.recordId] });
           } catch {
             return;
           }
@@ -392,7 +393,7 @@ export default function ExportCenterManagementPage() {
         }
       }
     ],
-    [deleteMutation, handleDownload]
+    [deleteExports, handleDownload]
   );
 
   const { table, clearSelectedRows, queryState, refreshProps } = useDslDataTable<
@@ -436,7 +437,7 @@ export default function ExportCenterManagementPage() {
       }
 
       try {
-        await deleteMutation.mutateAsync({ ids });
+        await deleteExports({ ids });
         ids.forEach((id) => downloadUrlCacheRef.current.delete(id));
         toast.success(`已删除 ${ids.length} 条记录`);
         return true;
@@ -444,7 +445,7 @@ export default function ExportCenterManagementPage() {
         return false;
       }
     },
-    [deleteMutation]
+    [deleteExports]
   );
 
   const { withConfirm, confirmDialog } =
@@ -456,7 +457,7 @@ export default function ExportCenterManagementPage() {
         kind: 'selection',
         label: '批量下载',
         icon: <Icons.fileZip className='size-3.5' />,
-        disabled: batchDownloadMutation.isPending,
+        disabled: requestBatchDownloadIsPending,
         callback: async (ctx) => {
           const completed = await handleBatchDownload(ctx.selectedRows);
           if (completed) {
@@ -484,7 +485,7 @@ export default function ExportCenterManagementPage() {
       }
     ],
     [
-      batchDownloadMutation.isPending,
+      requestBatchDownloadIsPending,
       clearSelectedRows,
       handleBatchDownload,
       handleBatchDelete,
