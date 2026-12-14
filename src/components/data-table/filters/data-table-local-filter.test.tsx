@@ -1,9 +1,10 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Column } from '@tanstack/react-table';
 import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTableLocalFilter } from './data-table-local-filter';
+import { OverlayLifecycleProvider } from '@/components/ui/overlay-lifecycle';
 import type {
   DataTableLocalColumnFilter,
   DataTableLocalFilterOption,
@@ -39,10 +40,17 @@ function createColumn() {
   } as unknown as Column<TestRow, unknown>;
 }
 
-function Harness({ options = OPTIONS }: { options?: DataTableLocalFilterOption[] }) {
+function Harness({
+  options = OPTIONS,
+  scopeKey = 'page-1'
+}: {
+  options?: DataTableLocalFilterOption[];
+  scopeKey?: string;
+}) {
   const [filters, setFilters] = React.useState<DataTableLocalColumnFilter[]>([]);
   const runtime = React.useMemo<DataTableLocalFilteringRuntime>(
     () => ({
+      scopeKey,
       filters,
       getFilterOptions: () => options,
       getFilterValue: (columnId) => filters.find((filter) => filter.id === columnId)?.value,
@@ -54,7 +62,7 @@ function Harness({ options = OPTIONS }: { options?: DataTableLocalFilterOption[]
         ),
       reset: () => setFilters([])
     }),
-    [filters, options]
+    [filters, options, scopeKey]
   );
 
   return (
@@ -144,5 +152,42 @@ describe('DataTableLocalFilter', () => {
       'true'
     );
     expect(screen.getByTestId('filter-state')).toHaveTextContent('"selectedKeys":[]');
+  });
+
+  it('closes the open column filter when the page scope changes', async () => {
+    const { rerender } = render(<Harness scopeKey='page-1' />);
+    fireEvent.click(screen.getByRole('button', { name: '筛选当前页：名称' }));
+    expect(screen.getByRole('textbox', { name: '搜索名称筛选值' })).toBeInTheDocument();
+
+    rerender(<Harness scopeKey='page-2' />);
+
+    await waitFor(() => {
+      expect(screen.queryByRole('textbox', { name: '搜索名称筛选值' })).not.toBeInTheDocument();
+    });
+  });
+
+  it('closes the open column filter when the page overlay is dismissed', async () => {
+    let closeOverlay: (() => void) | undefined;
+    render(
+      <OverlayLifecycleProvider
+        registerOverlay={(close) => {
+          closeOverlay = close;
+          return () => {
+            if (closeOverlay === close) closeOverlay = undefined;
+          };
+        }}
+      >
+        <Harness />
+      </OverlayLifecycleProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: '筛选当前页：名称' }));
+    expect(screen.getByRole('textbox', { name: '搜索名称筛选值' })).toBeInTheDocument();
+
+    act(() => closeOverlay?.());
+
+    await waitFor(() => {
+      expect(screen.queryByRole('textbox', { name: '搜索名称筛选值' })).not.toBeInTheDocument();
+    });
   });
 });

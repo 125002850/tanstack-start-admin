@@ -412,13 +412,14 @@ export function useDataTableLocalFiltering<TData>({
 
   const runtime = React.useMemo<DataTableLocalFilteringRuntime>(
     () => ({
+      scopeKey: resetScope,
       filters,
       getFilterOptions,
       getFilterValue: (columnId) => filters.find((filter) => filter.id === columnId)?.value,
       setFilterValue,
       reset
     }),
-    [filters, getFilterOptions, reset, setFilterValue]
+    [filters, getFilterOptions, reset, resetScope, setFilterValue]
   );
 
   return { ...filteredRows, runtime };
