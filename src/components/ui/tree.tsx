@@ -40,6 +40,7 @@ interface TreeProps extends Omit<React.ComponentProps<'div'>, 'children'> {
   selection: TreeSelection;
   defaultExpandedValues?: readonly string[];
   searchQuery?: string;
+  expandDisabledParentsOnClick?: boolean;
   emptyText?: string;
   searchEmptyText?: string;
 }
@@ -215,6 +216,7 @@ interface TreeNodeProps {
   activeValue: string | undefined;
   expandedValues: ReadonlySet<string>;
   forceExpanded: boolean;
+  expandDisabledParentsOnClick: boolean;
   onActiveValueChange: (value: string) => void;
   onItemRef: (value: string, element: HTMLDivElement | null) => void;
   onItemKeyDown: (event: React.KeyboardEvent<HTMLDivElement>, node: TreeItemModel) => void;
@@ -236,6 +238,7 @@ function TreeNode({
   onItemRef,
   onItemKeyDown,
   onToggleExpanded,
+  expandDisabledParentsOnClick,
   selection,
   selectedValues,
   model
@@ -249,7 +252,12 @@ function TreeNode({
   const { ref: labelRef, checkOverflow } = useTextOverflow('horizontal');
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
   const handleSelect = () => {
-    if (node.item.disabled) return;
+    if (node.item.disabled) {
+      if (expandDisabledParentsOnClick && hasChildren && !forceExpanded) {
+        onToggleExpanded(node.item.value);
+      }
+      return;
+    }
     if (selection.mode === 'single') {
       selection.onValueChange(node.item.value);
       return;
@@ -394,6 +402,7 @@ function TreeNode({
               activeValue={activeValue}
               expandedValues={expandedValues}
               forceExpanded={forceExpanded}
+              expandDisabledParentsOnClick={expandDisabledParentsOnClick}
               onActiveValueChange={onActiveValueChange}
               onItemRef={onItemRef}
               onItemKeyDown={onItemKeyDown}
@@ -412,6 +421,7 @@ export function Tree({
   items,
   selection,
   defaultExpandedValues,
+  expandDisabledParentsOnClick = false,
   searchQuery = '',
   emptyText = '暂无数据',
   searchEmptyText = '未找到匹配项',
@@ -577,6 +587,7 @@ export function Tree({
           activeValue={activeValue}
           expandedValues={expandedValues}
           forceExpanded={forceExpanded}
+          expandDisabledParentsOnClick={expandDisabledParentsOnClick}
           onActiveValueChange={setRequestedActiveValue}
           onItemRef={handleItemRef}
           onItemKeyDown={handleItemKeyDown}
