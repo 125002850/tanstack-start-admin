@@ -1,9 +1,38 @@
 import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { cn } from '@/lib/utils';
+import { useOverlayLifecycle } from '@/components/ui/overlay-lifecycle';
 
-function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot='popover' {...props} />;
+function Popover({
+  defaultOpen = false,
+  onOpenChange,
+  open: openProp,
+  ...props
+}: React.ComponentProps<typeof PopoverPrimitive.Root>) {
+  const isControlled = openProp !== undefined;
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
+  const open = isControlled ? openProp : uncontrolledOpen;
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (!isControlled) setUncontrolledOpen(nextOpen);
+      onOpenChange?.(nextOpen);
+    },
+    [isControlled, onOpenChange]
+  );
+  const close = React.useCallback(() => {
+    handleOpenChange(false);
+  }, [handleOpenChange]);
+  // Portal 挂在页面树之外。workspace 切页只隐藏 Activity，不会卸掉仍打开的浮层。
+  useOverlayLifecycle(open, close);
+
+  return (
+    <PopoverPrimitive.Root
+      data-slot='popover'
+      {...props}
+      open={open}
+      onOpenChange={handleOpenChange}
+    />
+  );
 }
 
 function PopoverTrigger({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Trigger>) {

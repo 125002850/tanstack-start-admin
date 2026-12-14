@@ -153,6 +153,40 @@ export function dismissWorkspacePageOverlays(
   return dismissWorkspacePageDomOverlays(tabId, capturedTargets, registeredCount === 0);
 }
 
+// Activity 只能隐藏页内节点。通过触发器归属定位 Portal，不处理其他页面的浮层。
+function detachedPageOverlays(tabId: WorkspaceTabId) {
+  const root = pageOverlayRoots.get(tabId);
+  if (!root?.isConnected) return [];
+  const targets = new Set<HTMLElement>();
+  const ids = new Set<string>();
+  for (const trigger of collectHtmlElements(root, '[aria-controls], [aria-describedby]')) {
+    collectControlledContent(trigger, root.ownerDocument, ids, targets);
+  }
+  return [...targets].filter((node) => !root.contains(node));
+}
+
+const CONCEALED_ATTR = 'data-workspace-overlay-concealed';
+
+export function concealWorkspacePagePortals(tabId: WorkspaceTabId) {
+  for (const content of detachedPageOverlays(tabId)) {
+    const wrapper = content.closest<HTMLElement>('[data-radix-popper-content-wrapper]');
+    if (!wrapper && !content.matches(TRACKED_CONTENT_SELECTOR)) continue;
+    const target = wrapper ?? content;
+    if (target.hidden) continue;
+    target.setAttribute(CONCEALED_ATTR, '');
+    target.hidden = true;
+  }
+}
+
+export function revealWorkspacePagePortals(tabId: WorkspaceTabId) {
+  for (const content of detachedPageOverlays(tabId)) {
+    const target = content.closest<HTMLElement>(`[${CONCEALED_ATTR}]`);
+    if (!target || !content.matches(OPEN_CONTENT_SELECTOR)) continue;
+    target.removeAttribute(CONCEALED_ATTR);
+    target.hidden = false;
+  }
+}
+
 export function resetWorkspacePageOverlays() {
   pageOverlayRoots.clear();
   pageOverlaySnapshots = new WeakMap();

@@ -1,9 +1,10 @@
 import * as React from 'react';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { OverlayLifecycleProvider } from './overlay-lifecycle';
 
 function Harness({ preventOutside = false, preventRestore = false } = {}) {
   const finalFocus = React.useRef<HTMLButtonElement>(null);
@@ -57,5 +58,30 @@ describe('Popover finalFocus', () => {
     await user.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByLabelText('弹层输入')).not.toBeInTheDocument());
     expect(screen.getByText('恢复目标')).not.toHaveFocus();
+  });
+
+  it('页面失活时关闭已打开的浮层', async () => {
+    const user = userEvent.setup();
+    let closeOverlay: (() => void) | undefined;
+    render(
+      <OverlayLifecycleProvider
+        registerOverlay={(close) => {
+          closeOverlay = close;
+          return () => {
+            if (closeOverlay === close) closeOverlay = undefined;
+          };
+        }}
+      >
+        <Harness />
+      </OverlayLifecycleProvider>
+    );
+
+    await user.click(screen.getByText('打开'));
+    expect(screen.getByLabelText('弹层输入')).toBeInTheDocument();
+    expect(closeOverlay).toBeTypeOf('function');
+
+    act(() => closeOverlay?.());
+
+    await waitFor(() => expect(screen.queryByLabelText('弹层输入')).not.toBeInTheDocument());
   });
 });

@@ -6,9 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import {
   captureWorkspacePageOverlays,
+  concealWorkspacePagePortals,
   dismissWorkspacePageOverlays,
   registerWorkspacePageOverlayRoot,
-  resetWorkspacePageOverlays
+  resetWorkspacePageOverlays,
+  revealWorkspacePagePortals
 } from './page-overlays';
 
 describe('workspace page overlays', () => {
@@ -22,6 +24,75 @@ describe('workspace page overlays', () => {
     cleanup();
     resetWorkspacePageOverlays();
     vi.restoreAllMocks();
+  });
+
+  it('收起页面外的搜索列，避免锚点隐藏后落到视口顶部', () => {
+    const tabId = '/dashboard/column-search';
+
+    render(
+      <div
+        ref={(root) => {
+          if (root) registerWorkspacePageOverlayRoot(tabId, root);
+        }}
+      >
+        <button aria-controls='stuck-column-search' type='button'>
+          显示列
+        </button>
+        {createPortal(
+          <div data-radix-popper-content-wrapper='' style={{ position: 'fixed', top: 0, left: 0 }}>
+            <div id='stuck-column-search' role='dialog'>
+              <input placeholder='搜索列...' />
+            </div>
+          </div>,
+          document.body
+        )}
+      </div>
+    );
+
+    concealWorkspacePagePortals(tabId);
+
+    const wrapper = document.querySelector('[data-radix-popper-content-wrapper]');
+    expect(wrapper).toHaveAttribute('data-workspace-overlay-concealed', '');
+    expect(screen.getByPlaceholderText('搜索列...')).not.toBeVisible();
+
+    revealWorkspacePagePortals(tabId);
+    expect(screen.getByPlaceholderText('搜索列...')).not.toBeVisible();
+  });
+
+  it('页面恢复后重新显示仍打开的脱离浮层', () => {
+    const tabId = '/dashboard/column-search-open';
+
+    render(
+      <div
+        ref={(root) => {
+          if (root) registerWorkspacePageOverlayRoot(tabId, root);
+        }}
+      >
+        <button aria-controls='open-column-search' type='button'>
+          显示列
+        </button>
+        {createPortal(
+          <div data-radix-popper-content-wrapper=''>
+            <div
+              data-slot='popover-content'
+              data-state='open'
+              id='open-column-search'
+              role='dialog'
+            >
+              仍打开的搜索列
+            </div>
+          </div>,
+          document.body
+        )}
+      </div>
+    );
+
+    concealWorkspacePagePortals(tabId);
+    expect(screen.getByText('仍打开的搜索列')).not.toBeVisible();
+
+    revealWorkspacePagePortals(tabId);
+    expect(screen.getByText('仍打开的搜索列')).toBeVisible();
+    expect(document.querySelector('[data-workspace-overlay-concealed]')).toBeNull();
   });
 
   it('closes an open tooltip before switching workspace pages', async () => {

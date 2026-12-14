@@ -3,8 +3,10 @@ import type { WorkspacePageDescriptor, WorkspacePageLifecyclePatch, WorkspaceTab
 import { useWorkspaceTabStore } from '../utils/store';
 import { useWorkspacePageRegistryStore } from '../utils/page-registry';
 import {
+  concealWorkspacePagePortals,
   dismissWorkspacePageOverlays,
-  registerWorkspacePageOverlayRoot
+  registerWorkspacePageOverlayRoot,
+  revealWorkspacePagePortals
 } from '../utils/page-overlays';
 import { registerWorkspaceOverlay } from '../utils/workspace-overlay-registry';
 import {
@@ -33,20 +35,30 @@ export function WorkspaceViewport() {
   const activeId = useWorkspaceTabStore((s) => s.activeId);
   const pageDescriptors = useWorkspacePageRegistryStore((s) => s.descriptors);
   const disabledKeepAliveIds = useWorkspaceTabStore((s) => s.disabledKeepAliveIds);
-  const activeInstanceKey = activeId ? (tabs[activeId]?.instanceKey ?? activeId) : null;
-  const previousActiveRef = React.useRef({ id: activeId, instanceKey: activeInstanceKey });
+  // Activity 隐藏时会卸载浮层的关闭回调。等退出动画结束后再隐藏原页面。
+  // replaceTab 更换地址时旧 id 已移除，直接沿用同一 instanceKey 的组件。
+  const [previousId, setPreviousId] = React.useState(activeId);
+  const visibleId = previousId && tabs[previousId] ? previousId : activeId;
 
-  const useIsomorphicLayoutEffect =
-    typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
-
-  useIsomorphicLayoutEffect(() => {
-    const previous = previousActiveRef.current;
-    if (previous.id && previous.instanceKey !== activeInstanceKey) {
-      dismissWorkspacePageOverlays(previous.id);
+  React.useLayoutEffect(() => {
+    if (previousId === activeId) return;
+    if (!previousId || visibleId === activeId) {
+      setPreviousId(activeId);
+      return;
     }
-
-    previousActiveRef.current = { id: activeId, instanceKey: activeInstanceKey };
-  }, [activeId, activeInstanceKey]);
+    const result = dismissWorkspacePageOverlays(previousId);
+    if (!result.hasPendingExit) {
+      setPreviousId(activeId);
+      return;
+    }
+    let cancelled = false;
+    void result.waitForSettled().then(() => {
+      if (!cancelled) setPreviousId(activeId);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeId, previousId, visibleId]);
 
   const entries = React.useMemo(() => {
     const result: Array<{
@@ -60,14 +72,14 @@ export function WorkspaceViewport() {
       const desc = pageDescriptors[tagId];
       if (!desc) continue;
 
-      const active = tagId === activeId;
-      if (active || (tab.keepAlive && !disabledKeepAliveIds.has(tagId))) {
+      const active = tagId === visibleId;
+      if (active || tagId === activeId || (tab.keepAlive && !disabledKeepAliveIds.has(tagId))) {
         result.push({ tagId, descriptor: desc, active, instanceKey: getPageInstanceKey(tab) });
       }
     }
 
     return result;
-  }, [tabs, activeId, pageDescriptors, disabledKeepAliveIds]);
+  }, [tabs, activeId, visibleId, pageDescriptors, disabledKeepAliveIds]);
 
   if (entries.length === 0) return null;
 
@@ -101,6 +113,10 @@ function PageRenderer({
   tagId: string;
 }) {
   const content = React.useMemo(() => render(), [render]);
+  React.useLayoutEffect(() => {
+    if (hidden) concealWorkspacePagePortals(tagId);
+    else revealWorkspacePagePortals(tagId);
+  }, [hidden, tagId]);
 
   return (
     // Activity hidden 会清理子树 Effects；Overlay Root 必须位于其外层，确保切换期间
