@@ -362,3 +362,56 @@ test('长选择列表滚动时清除操作始终可见', async ({ page }) => {
   await clear.click();
   await expect(trigger).toContainText('选择分类');
 });
+
+test('列面板纵向换列，搜索保留全部列并支持拖拽换序', async ({ page }) => {
+  await page.setViewportSize({ width: 920, height: 640 });
+  const trigger = page
+    .getByTestId('virtual-columns')
+    .getByRole('button', { name: '切换表格列显示' });
+  await trigger.click();
+  const panel = page.locator('[data-table-view-options-content]');
+  const items = panel.locator('[data-column-id]');
+  const ids = () =>
+    items.evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-column-id')));
+  const initial = await ids();
+  expect(initial.length).toBeGreaterThan(20);
+  await expect
+    .poll(() =>
+      items.evaluateAll(
+        (nodes) => new Set(nodes.map((node) => node.getBoundingClientRect().left)).size
+      )
+    )
+    .toBeGreaterThan(1);
+  const search = panel.getByPlaceholder('搜索列...');
+  await search.fill('字段 27');
+  await expect(panel.locator('[data-search-match]')).toHaveText('字段 27');
+  await expect(panel.locator('[data-column-id="c27"]')).toBeInViewport();
+  expect(await ids()).toEqual(initial);
+  await search.fill('字段 0');
+  const cell = page
+    .getByTestId('virtual-detail')
+    .locator('tbody tr[data-index="0"] [data-column-id="c0"]');
+  await expect(cell).toBeVisible();
+  await search.press('Enter');
+  await expect(cell).toHaveCount(0);
+  await search.press('Enter');
+  await expect(cell).toBeVisible();
+  await search.fill('');
+  const source = panel.locator(
+    '[data-column-id="c0"] [data-slot="data-table-view-option-drag-handle"]'
+  );
+  const target = panel.locator('[data-column-id="c1"]');
+  await source.hover();
+  const box = (await target.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+  await expect(target).toHaveAttribute('data-drop-target', 'true');
+  expect(await ids()).toEqual(initial);
+  await page.mouse.up();
+  await expect.poll(async () => (await ids()).indexOf('c1')).toBe(initial.indexOf('c0'));
+  await panel.getByRole('button', { name: '重置顺序' }).click();
+  await expect.poll(ids).toEqual(initial);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
