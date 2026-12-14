@@ -18,12 +18,24 @@ interface TreeComboboxProps {
   defaultExpandedValues?: readonly string[];
   placeholder?: string;
   disabled?: boolean;
+  /** 在触发器中使用祖先到选中节点的完整路径。 */
+  pathLabels?: boolean;
   status?: 'ready' | 'loading' | 'error';
   onRetry?: () => void;
 }
 
-const flat = (nodes: readonly TreeItem[]): TreeItem[] =>
-  nodes.flatMap((n) => [n, ...flat(n.children ?? [])]);
+function treeLabels(items: readonly TreeItem[], pathLabels: boolean) {
+  const labels = new Map<string, string>();
+  function visit(nodes: readonly TreeItem[], parent = '') {
+    for (const item of nodes) {
+      const label = pathLabels && parent ? `${parent} / ${item.label}` : item.label;
+      labels.set(item.value, label);
+      if (item.children) visit(item.children, label);
+    }
+  }
+  visit(items);
+  return labels;
+}
 
 function TreeCombobox({
   items,
@@ -37,6 +49,7 @@ function TreeCombobox({
   searchLabel,
   defaultExpandedValues = [],
   disabled,
+  pathLabels = false,
   status = 'ready',
   onRetry,
   selection
@@ -46,7 +59,7 @@ function TreeCombobox({
     useOverlayPortalContainer<HTMLButtonElement>();
   const values =
     selection.mode === 'single' ? (selection.value ? [selection.value] : []) : selection.values;
-  const byValue = new Map(flat(items).map((n) => [n.value, n]));
+  const byValue = React.useMemo(() => treeLabels(items, pathLabels), [items, pathLabels]);
   const close = (next: boolean) => {
     onOpenChange(next);
     if (!next) onSearchChange('');
@@ -78,7 +91,7 @@ function TreeCombobox({
         >
           <span className='truncate'>
             {values.length
-              ? values.map((v) => byValue.get(v)?.label ?? `失效引用 ${v}`).join('、')
+              ? values.map((v) => byValue.get(v) ?? `失效引用 ${v}`).join('、')
               : placeholder}
           </span>
           <Icons.chevronsUpDown className='size-4 shrink-0' />
@@ -115,6 +128,7 @@ function TreeCombobox({
                 defaultExpandedValues={defaultExpandedValues}
                 selection={effectiveSelection}
                 searchQuery={search}
+                expandDisabledParentsOnClick
               />
             </div>
           )}
