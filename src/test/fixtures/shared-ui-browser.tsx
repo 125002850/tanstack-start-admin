@@ -50,6 +50,20 @@ const columns = [
   dsl.field('id', '编号', { size: 120 }),
   ...Array.from({ length: 28 }, (_, i) => dsl.field(`c${i}`, `字段 ${i}`, { size: 120 }))
 ];
+const columnsWithRemark = [
+  columns[0],
+  dsl.custom({
+    id: 'remark',
+    title: '明细备注',
+    size: 180,
+    cell: ({ row }) => (
+      <span className='whitespace-normal'>
+        {row.index === 0 ? '需要完整显示的明细备注。'.repeat(6) : '-'}
+      </span>
+    )
+  }),
+  ...columns.slice(1)
+];
 const rows: Row[] = Array.from({ length: 400 }, (_, i) => ({
   id: `R-${String(i).padStart(4, '0')}`,
   ...Object.fromEntries(Array.from({ length: 28 }, (_, j) => [`c${j}`, `${i}:${j}`]))
@@ -137,10 +151,12 @@ function DirtyExample() {
 }
 
 function ExamplePage() {
+  const withRemark = new URLSearchParams(window.location.search).has('measureRowHeight');
+  const [measureRowHeight, setMeasureRowHeight] = useState(withRemark);
   const { table } = useDataTable({
     tableId: 'shared-ui-virtual-content',
     data: rows,
-    columns,
+    columns: withRemark ? columnsWithRemark : columns,
     rowId: 'id',
     paginationMode: 'client',
     pageSize: 2000,
@@ -156,13 +172,16 @@ function ExamplePage() {
       <TextDiff before={'{\n  "name": "old"\n}'} after={'{\n  "name": "new"\n}'} language='json' />
       <div data-testid='virtual-columns'>
         <DataTableViewOptions table={table} />
+        {withRemark && (
+          <Button onClick={() => setMeasureRowHeight((value) => !value)}>切换动态行高</Button>
+        )}
       </div>
       <DataTableContent
         table={table}
         label='虚拟明细表'
         data-testid='virtual-detail'
         className='h-72 w-full max-w-3xl'
-        virtualization={{ mode: 'on', columnVirtualizationMode: 'on' }}
+        virtualization={{ mode: 'on', columnVirtualizationMode: 'on', measureRowHeight }}
       />
       <SharedFoundationExamples />
     </main>

@@ -415,3 +415,34 @@ test('列面板纵向换列，搜索保留全部列并支持拖拽换序', async
   await expect(panel).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+test('虚拟明细表按内容测量行高并对齐后续行', async ({ page }) => {
+  await page.goto('/src/test/fixtures/shared-ui-preview.html?measureRowHeight');
+  const viewport = page.getByTestId('virtual-detail');
+  const firstRow = viewport.locator('tbody[data-virtual-enabled="true"] tr[data-index="0"]');
+  await expect(firstRow).toContainText('需要完整显示的明细备注');
+  await expect
+    .poll(() =>
+      firstRow.evaluate((row) => {
+        const first = row.getBoundingClientRect();
+        const next = row.nextElementSibling?.getBoundingClientRect();
+        return (
+          next !== undefined && first.height > next.height && Math.abs(first.bottom - next.top) < 1
+        );
+      })
+    )
+    .toBe(true);
+
+  const toggle = page.getByRole('button', { name: '切换动态行高' });
+  await toggle.click();
+  await expect(firstRow).toHaveCSS('height', '48px');
+  await toggle.click();
+  await expect.poll(async () => (await firstRow.boundingBox())?.height).toBeGreaterThan(48);
+  await expect
+    .poll(async () => (await firstRow.locator('td').first().boundingBox())?.height)
+    .toBe((await firstRow.boundingBox())!.height);
+  await viewport.evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect(viewport.getByText('R-0399', { exact: true })).toBeVisible();
+});

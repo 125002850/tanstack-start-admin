@@ -40,15 +40,20 @@ export function useRowVirtualizer({
     enabled: shouldVirtualize
   });
 
+  // 动态行进入固定模式时，不再沿用已测量的高度。
+  const measuring = virtualization?.measureRowHeight === true;
   const previousEstimateSizeRef = useRef(estimateSize);
+  const wasMeasuring = useRef(measuring);
   useLayoutEffect(() => {
-    if (!shouldVirtualize || !scrollViewport || previousEstimateSizeRef.current === estimateSize) {
-      return;
-    }
+    if (!shouldVirtualize || !scrollViewport) return;
+    const reset =
+      (wasMeasuring.current && !measuring) || previousEstimateSizeRef.current !== estimateSize;
+    wasMeasuring.current = measuring;
+    if (!reset) return;
     // 固定行高仅在配置变化时失效；Activity 恢复和行数变化由 virtualizer 自行处理。
     previousEstimateSizeRef.current = estimateSize;
     virtualizer.measure();
-  }, [estimateSize, scrollViewport, shouldVirtualize, virtualizer]);
+  }, [estimateSize, measuring, scrollViewport, shouldVirtualize, virtualizer]);
 
   const previousResetKeyRef = useRef('');
   useLayoutEffect(() => {

@@ -147,6 +147,7 @@
 ## 分页、选择与虚拟化
 
 - DataTable 标准表体行高统一为 48px；普通渲染、默认虚拟行、loading skeleton 和单元格选择滚动 fallback 必须复用 `DATA_TABLE_ROW_HEIGHT_PX`，禁止散落重复数值。
+- 多行内容按需使用 `virtualization={{ measureRowHeight: true }}`，仅在行虚拟化生效时测量，最小高度仍为标准行高。提供稳定的行 ID，未测量的行使用 `estimateRowHeight`。配合列虚拟化时只测量已挂载的单元格，若横向滚动时行高必须稳定，请固定决定高度的列或关闭列虚拟化。
 - 48px 是普通表体的标准基线，复杂内容在非虚拟模式下允许自然撑高以避免裁剪。双行审计列可以容纳在 48px 内，不得仅因双行展示覆盖高度。
 - 虚拟表格的单元格内容确实需要超过 48px 时，调用方必须显式传入匹配内容布局的 `virtualization.estimateRowHeight`（例如 56），禁止依赖普通表格的自然撑高语义。
 - 页面层一般不要手写虚拟化 gate。

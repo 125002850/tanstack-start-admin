@@ -154,6 +154,7 @@ export function resolveDataTableVirtualizationOptions(
     value: {
       enabled: true,
       estimateRowHeight: config?.estimateRowHeight,
+      measureRowHeight: config?.measureRowHeight,
       overscan: config?.overscan,
       rowCountThreshold: mode === 'on' ? 0 : config?.rowCountThreshold,
       column: {
