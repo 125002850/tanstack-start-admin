@@ -1,7 +1,10 @@
 import * as React from 'react';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createPortal } from 'react-dom';
+import { Command, CommandInput } from '@/components/ui/command';
 import { useOverlayLifecycle } from '@/components/ui/overlay-lifecycle';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useWorkspaceTabStore } from '../utils/store';
 import { useWorkspacePageRegistryStore } from '../utils/page-registry';
 import { dismissWorkspacePageOverlays, resetWorkspacePageOverlays } from '../utils/page-overlays';
@@ -537,4 +540,121 @@ it('recreates only the refreshed page tree and preserves other workspace state',
   expect(screen.getByTestId('b')).toHaveValue('keep-b');
   view.unmount();
   resetStore();
+});
+
+function StuckColumnSearchPage() {
+  return (
+    <div data-testid='stuck-column-search-page'>
+      <button aria-controls='stuck-column-search' type='button'>
+        显示列
+      </button>
+      {createPortal(
+        <div data-radix-popper-content-wrapper='' style={{ position: 'fixed', top: 0, left: 0 }}>
+          <div id='stuck-column-search'>
+            <input placeholder='搜索列...' />
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
+
+function ColumnSearchPage() {
+  return (
+    <div data-testid='column-search-page'>
+      <Popover>
+        <PopoverTrigger>显示列</PopoverTrigger>
+        <PopoverContent>
+          <Command>
+            <CommandInput placeholder='搜索列...' />
+          </Command>
+        </PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+function registerKeepAlivePage(id: string, renderPage: () => React.ReactNode) {
+  useWorkspaceTabStore.getState().openOrActivate({
+    id,
+    href: `/${id}`,
+    title: id,
+    keepAlive: true
+  });
+  useWorkspacePageRegistryStore
+    .getState()
+    .registerDescriptor(id, makePageDescriptor({ tabId: id, render: renderPage }));
+}
+
+describe('workspace column search overlay', () => {
+  beforeEach(() => {
+    resetStore();
+    cleanup();
+  });
+
+  afterEach(() => {
+    cleanup();
+    resetStore();
+  });
+
+  it('keeps a detached column search off the next page when it cannot close', () => {
+    registerKeepAlivePage('columns', () => <StuckColumnSearchPage />);
+    registerKeepAlivePage('next', () => <div data-testid='next-page'>下一页</div>);
+    act(() => useWorkspaceTabStore.setState({ activeId: 'columns' }));
+
+    render(<WorkspaceViewport />);
+    expect(screen.getByPlaceholderText('搜索列...')).toBeVisible();
+
+    act(() => useWorkspaceTabStore.setState({ activeId: 'next' }));
+
+    expect(screen.getByTestId('next-page')).toBeVisible();
+    expect(screen.getByPlaceholderText('搜索列...')).not.toBeVisible();
+    expect(document.querySelector('[data-radix-popper-content-wrapper]')).toHaveAttribute(
+      'data-workspace-overlay-concealed',
+      ''
+    );
+  });
+
+  it('closes the column search popover when the active page changes directly', async () => {
+    registerKeepAlivePage('columns', () => <ColumnSearchPage />);
+    registerKeepAlivePage('next', () => <div data-testid='next-page'>下一页</div>);
+    act(() => useWorkspaceTabStore.setState({ activeId: 'columns' }));
+
+    render(<WorkspaceViewport />);
+    fireEvent.click(screen.getByRole('button', { name: '显示列' }));
+    expect(screen.getByPlaceholderText('搜索列...')).toBeVisible();
+
+    act(() => useWorkspaceTabStore.setState({ activeId: 'next' }));
+
+    await waitFor(() => {
+      expect(screen.queryByPlaceholderText('搜索列...')).not.toBeInTheDocument();
+    });
+    expect(document.querySelectorAll('[data-radix-popper-content-wrapper]')).toHaveLength(0);
+  });
+
+  it('closes the column search popover before activating another keep-alive page', async () => {
+    registerKeepAlivePage('columns', () => <ColumnSearchPage />);
+    registerKeepAlivePage('next', () => <div data-testid='next-page'>下一页</div>);
+    act(() => useWorkspaceTabStore.setState({ activeId: 'columns' }));
+
+    render(<WorkspaceViewport />);
+    fireEvent.click(screen.getByRole('button', { name: '显示列' }));
+    expect(screen.getByPlaceholderText('搜索列...')).toBeVisible();
+
+    act(() => {
+      useWorkspaceTabStore.getState().openOrActivate({
+        id: 'next',
+        href: '/next',
+        title: 'next',
+        keepAlive: true
+      });
+    });
+
+    await waitFor(() => {
+      expect(useWorkspaceTabStore.getState().activeId).toBe('next');
+      expect(screen.queryByPlaceholderText('搜索列...')).not.toBeInTheDocument();
+    });
+    expect(document.querySelectorAll('[data-radix-popper-content-wrapper]')).toHaveLength(0);
+  });
 });

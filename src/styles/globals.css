@@ -449,3 +449,8 @@ html[data-theme-mode-transition='true']::view-transition-new(root) {
     transition: none;
   }
 }
+
+/* 覆盖 Portal 容器自身的 display 样式，保留其原有内联定位。 */
+[data-workspace-overlay-concealed] {
+  display: none !important;
+}

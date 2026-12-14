@@ -702,13 +702,8 @@ describe('Workspace Routing Integration', () => {
       expect(getByTestId('dictionaries-page')).toBeDefined();
       await waitFor(() => {
         expect(getByTestId('framework-trigger')).toHaveAttribute('aria-expanded', 'false');
-      });
-
-      expect(getByTestId('framework-trigger')).not.toBeVisible();
-      await waitFor(() => {
-        expect(
-          getByTestId('framework-command').closest('[data-slot="popover-content"]')
-        ).toHaveAttribute('data-state', 'closed');
+        expect(getByTestId('framework-trigger')).not.toBeVisible();
+        expect(document.querySelector('[data-testid="framework-command"]')).toBeNull();
       });
     });
 
@@ -778,7 +773,8 @@ describe('Workspace Routing Integration', () => {
       expect(getByTestId('dictionaries-page')).toBeDefined();
       await waitFor(() => {
         expect(getByTestId('column-menu-trigger')).toHaveAttribute('aria-expanded', 'false');
-        expect(getByTestId('column-menu-content')).toHaveAttribute('data-state', 'closed');
+        expect(getByTestId('column-menu-trigger')).not.toBeVisible();
+        expect(document.querySelector('[data-testid="column-menu-content"]')).toBeNull();
       });
     });
 
@@ -896,7 +892,7 @@ describe('Workspace Routing Integration', () => {
 
       expect(getByTestId('dictionaries-page')).toBeDefined();
       await waitFor(() => {
-        expect(getByTestId('dialog-content')).toHaveAttribute('data-state', 'closed');
+        expect(document.querySelector('[data-testid="dialog-content"]')).toBeNull();
       });
     });
 
@@ -925,7 +921,7 @@ describe('Workspace Routing Integration', () => {
 
       expect(getByTestId('dictionaries-page')).toBeDefined();
       await waitFor(() => {
-        expect(getByTestId('sheet-content')).toHaveAttribute('data-state', 'closed');
+        expect(document.querySelector('[data-testid="sheet-content"]')).toBeNull();
       });
     });
 

@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useOverlayLifecycle } from '@/components/ui/overlay-lifecycle';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { useOverlayPortalContainer } from '@/components/ui/use-overlay-portal-container';
 import { CONDITION_LIMITS } from '../model/condition-limits';
@@ -44,7 +43,6 @@ export function ConditionCollectionEditor({
   const contentRef = useRef<HTMLDivElement>(null);
   const { container, setTriggerNode } = useOverlayPortalContainer<HTMLDivElement>();
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
-  useOverlayLifecycle(open, close);
   const fixedContent = items ? (
     <FieldGroup className='gap-2 [&>[data-slot=field-group]]:gap-2'>
       <FieldDescription>直接填写，或拖入变量。</FieldDescription>
