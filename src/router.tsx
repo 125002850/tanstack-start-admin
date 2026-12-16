@@ -8,6 +8,7 @@ import { hydrateFromUrl } from '@/lib/api/sso/session';
 import { setSsoLoginReturnRouteMatcher } from '@/lib/api/sso/login-return';
 import { getAppRouteStaticData } from '@/lib/router/app-route-meta';
 import { resolveDashboardHomeHref } from '@/lib/router/dashboard-home';
+import { parseSearch, stringifySearch } from '@/lib/router/search-params';
 import { routeTree } from './routeTree.gen';
 
 const DEFAULT_PENDING_MS = 2500;
@@ -50,6 +51,8 @@ export function createRouter() {
 
   const router = createTanStackRouter({
     routeTree,
+    parseSearch,
+    stringifySearch,
     ...(basepath ? { basepath } : {}),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
