@@ -8,6 +8,7 @@ import { Icons } from '@/components/icons';
 import { DefaultErrorPage } from '@/components/layout/default-error-page';
 import { getQueryClient } from '@/lib/query-client';
 import { resolveDashboardHomeHref } from '@/lib/router/dashboard-home';
+import { parseSearch, stringifySearch } from '@/lib/router/search-params';
 import { routeTree } from './routeTree.gen';
 
 const DEFAULT_PENDING_MS = 2500;
@@ -69,6 +70,8 @@ export function createRouter() {
 
   const router = createTanStackRouter({
     routeTree,
+    parseSearch,
+    stringifySearch,
     ...(basepath ? { basepath } : {}),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
