@@ -28,7 +28,7 @@ export default function OrderTable() {
     }
   });
   return (
-    <div className='flex min-h-[max(32rem,var(--table-preview-height,48vh))] min-w-0 flex-col'>
+    <div className='flex min-h-[var(--table-preview-height,48vh)] min-w-0 flex-col [&_[data-table-resize-overlay-root]]:relative [&_[data-table-resize-overlay-root]]:w-full'>
       <DataTable table={table} showPagination={false}>
         <DataTableToolbar table={table} />
       </DataTable>

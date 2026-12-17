@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Link, useSearch } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { Icons } from '@/components/icons';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -183,8 +183,7 @@ const examples = [
     '../../forms/components/sheet-form-demo.tsx'
   )
 ];
-export default function Gallery() {
-  const { example, component } = useSearch({ from: '/_app/components' });
+export default function Gallery({ example, component }: { example?: string; component?: string }) {
   const [query, setQuery] = useState('');
   const [reset, setReset] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -284,7 +283,10 @@ export default function Gallery() {
             className={cn(
               'flex min-w-0 flex-col',
               table
-                ? ['p-3 md:p-4', expanded && '[--table-preview-height:68vh]']
+                ? [
+                    'p-3 md:p-4 [--page-container-padding-x:0px]',
+                    expanded && '[--table-preview-height:68vh]'
+                  ]
                 : [
                     'bg-muted/20 overflow-auto p-4 md:p-6',
                     'min-h-72 items-center justify-center',

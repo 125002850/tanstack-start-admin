@@ -55,7 +55,13 @@ test('@workspace-v2 标准列表可区分加载、空态和失败，重试恢复
   await page.getByRole('button', { name: '失败', exact: true }).click();
   await expect(page.getByText('客户列表加载失败')).toBeVisible();
   await page.getByRole('button', { name: '重新加载', exact: true }).click();
-  await expect(page.getByText('星河科技', { exact: true })).toBeVisible();
+  const view = page
+    .getByRole('row')
+    .filter({ hasText: '星河科技' })
+    .getByRole('button', { name: '查看', exact: true });
+  await expect(view.locator('svg')).toBeVisible();
+  await view.click();
+  await expect(page.getByText('星河科技 · 陈晓')).toBeVisible();
 });
 
 test('@workspace-v2 时间与时长的切月箭头对齐月份标题，选日和改时后回显', async ({ page }) => {
@@ -65,15 +71,21 @@ test('@workspace-v2 时间与时长的切月箭头对齐月份标题，选日和
   const panel = page.getByRole('dialog');
   const caption = panel.getByText('2026年12月', { exact: true });
   await expect(caption).toBeVisible();
-  const centerY = (element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    return rect.top + rect.height / 2;
-  };
   const buttons = panel.locator('nav button');
-  const titleY = await caption.evaluate(centerY);
-  for (const arrow of [buttons.first(), buttons.last()]) {
-    expect(Math.abs((await arrow.evaluate(centerY)) - titleY)).toBeLessThan(2);
-  }
+  await expect(buttons).toHaveCount(2);
+  // 同一帧读取标题与按钮，避免弹层入场动画在两次测量之间改变位置。
+  const offsets = await caption.evaluate((title) => {
+    const centerY = (element: Element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.top + rect.height / 2;
+    };
+    const titleY = centerY(title);
+    return Array.from(title.closest('[role="dialog"]')!.querySelectorAll('nav button'), (button) =>
+      Math.abs(centerY(button) - titleY)
+    );
+  });
+  expect(offsets).toHaveLength(2);
+  for (const offset of offsets) expect(offset).toBeLessThan(2);
   await buttons.last().click();
   await expect(panel.getByText('2027年1月', { exact: true })).toBeVisible();
   await buttons.first().click();
@@ -167,4 +179,80 @@ test('@workspace-v2 员工可跨部门选择并按工号搜索', async ({ page }
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText('林悦', { exact: true })).toBeVisible();
   await expect(page.getByText('陈晓', { exact: true })).toBeVisible();
+});
+
+test('@workspace-v2 标准列表和行内明细随内容增高，状态提示和末行无需在预览内滚动', async ({
+  page
+}) => {
+  await page.goto('/components?example=list');
+  const preview = page.locator('[data-slot="card"]').filter({ hasText: '交互预览' });
+  const viewport = preview.locator('[data-slot="scroll-area-viewport"]').first();
+  const checkFit = async () => {
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollHeight - el.clientHeight))
+      .toBeLessThanOrEqual(1);
+    expect(await preview.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  };
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.getByRole('link', { name: '标准列表' }).click();
+    for (const state of ['默认', '空数据', '失败']) {
+      await preview.getByRole('button', { name: state, exact: true }).click();
+      await checkFit();
+    }
+    await page.getByRole('link', { name: '行内明细' }).click();
+    for (const id of [1024, 1025, 1026])
+      await preview.getByRole('button', { name: '展开 SO-' + id }).click();
+    await expect(preview.getByText(/工作站 × 2/)).toBeVisible();
+    await checkFit();
+    await page.getByLabel('扩大预览').click();
+    await checkFit();
+    await page.getByLabel('收起预览').click();
+  }
+});
+
+test('@workspace-v2 组件规范切换工作区页签后保留当前示例与输入', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (/Could not find an active match|WorkspaceSlotErrorBoundary/.test(message.text()))
+      errors.push(message.text());
+  });
+  await page.goto('/components');
+  await page.getByRole('link', { name: '文本差异' }).click();
+  const input = page.getByLabel('修改后的内容');
+  await input.fill('切换页签后保留的草稿');
+  await page.getByRole('tab', { name: /^仪表盘/ }).click();
+  await expect(page).toHaveURL(/\/overview$/);
+  expect(errors).toEqual([]);
+  await page.getByRole('tab', { name: '组件规范', exact: true }).click();
+  await expect(page).toHaveURL(/example=diff/);
+  await expect(input).toHaveValue('切换页签后保留的草稿');
+  expect(errors).toEqual([]);
+});
+
+test('@workspace-v2 分步表单重置和提交按钮对齐并可提交', async ({ page }) => {
+  await page.goto('/forms/multi-step');
+  const name = page.getByRole('textbox', { name: '配置项名称' });
+  await name.fill('待重置');
+  const reset = page.getByRole('button', { name: '重置', exact: true });
+  await reset.click();
+  await expect(name).toHaveValue('');
+  await name.fill('示例配置');
+  await page.getByRole('combobox', { name: '分类' }).click();
+  await page.getByRole('option', { name: '系统配置' }).click();
+  await page.getByRole('spinbutton', { name: '优先级' }).fill('1');
+  const next = page.getByRole('button', { name: /下一步/ });
+  await next.click();
+  await page.getByRole('textbox', { name: '描述' }).fill('用于验证分步表单按钮对齐的配置说明');
+  await next.click();
+  const submit = page.getByRole('button', { name: '提交', exact: true });
+  await expect(submit).toBeVisible();
+  const bounds = (button: HTMLElement) => {
+    const { y, width, height } = button.getBoundingClientRect();
+    return { y, width, height };
+  };
+  expect(await reset.evaluate(bounds)).toEqual(await submit.evaluate(bounds));
+  await submit.click();
+  await expect(page.getByText('配置项创建成功！')).toBeVisible();
 });

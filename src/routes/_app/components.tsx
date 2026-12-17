@@ -8,11 +8,17 @@ export const Route = createFileRoute('/_app/components')({
     label: '组件规范',
     title: '组件规范',
     workspace: {},
-    nav: { visible: true, group: 'components', order: 1, icon: 'forms' }
+    nav: { visible: true, group: 'components', order: 1, icon: 'components' }
   }),
   validateSearch: z.object({
     component: z.string().optional().catch(undefined),
     example: z.string().optional().catch(undefined)
   }),
-  component: () => <WorkspacePageRoute render={() => <Gallery />} />
+  component: GalleryRoute
 });
+
+function GalleryRoute() {
+  // 页签保活时 Gallery 仍会渲染，只有路由组件可以依赖当前匹配。
+  const { component, example } = Route.useSearch();
+  return <WorkspacePageRoute render={() => <Gallery component={component} example={example} />} />;
+}
