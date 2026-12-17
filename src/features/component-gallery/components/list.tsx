@@ -1,3 +1,4 @@
+import { Icons } from '@/components/icons';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Spinner } from '@/components/ui/spinner';
@@ -32,7 +33,11 @@ export default function CustomerList() {
     columns,
     showSelectColumn: false,
     rowActions: [
-      { label: '查看', onClick: (row) => void toast.info(row.name + ' · ' + row.contact) }
+      {
+        label: '查看',
+        icon: <Icons.eye className='size-4' />,
+        onClick: (row) => void toast.info(row.name + ' · ' + row.contact)
+      }
     ]
   });
   return (
@@ -59,7 +64,7 @@ export default function CustomerList() {
           </span>
         )}
       </div>
-      <div className='flex min-h-[var(--table-preview-height,48vh)] min-w-0 flex-col'>
+      <div className='flex min-h-[var(--table-preview-height,48vh)] min-w-0 flex-col [&_[data-table-resize-overlay-root]]:relative [&_[data-table-resize-overlay-root]]:w-full'>
         <DataTable
           table={table}
           isLoading={loading}

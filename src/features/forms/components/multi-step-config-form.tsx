@@ -252,34 +252,23 @@ export default function MultiStepConfigForm() {
                 })
               }
             />
-            {step.isCompleted ? (
-              <div className='flex w-full items-center justify-end gap-3 pt-3'>
-                {!isDefault && (
-                  <Button
-                    type='button'
-                    onClick={() => form.reset()}
-                    className='rounded-lg'
-                    variant='outline'
-                    size='sm'
-                  >
-                    重置
-                  </Button>
-                )}
-                <form.SubmitButton>提交</form.SubmitButton>
-              </div>
-            ) : (
-              <div className='flex w-full items-center justify-end gap-3 pt-3'>
-                {!isDefault && (
-                  <Button
-                    type='button'
-                    onClick={() => form.reset()}
-                    className='rounded-lg'
-                    variant='outline'
-                    size='sm'
-                  >
-                    重置
-                  </Button>
-                )}
+            <div className='flex items-center gap-3'>
+              {!isDefault && (
+                <Button
+                  type='button'
+                  onClick={() => form.reset()}
+                  variant='outline'
+                  size='sm'
+                  className='w-16'
+                >
+                  重置
+                </Button>
+              )}
+              {step.isCompleted ? (
+                <form.SubmitButton size='sm' className='w-16'>
+                  提交
+                </form.SubmitButton>
+              ) : (
                 <form.StepButton
                   label={
                     <>
@@ -288,8 +277,8 @@ export default function MultiStepConfigForm() {
                   }
                   handleMovement={handleNext}
                 />
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </form.Form>
