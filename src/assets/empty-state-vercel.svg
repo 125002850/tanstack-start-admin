@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600">
+  <style>
+    #art { color: #101010; --halo: .28; --grid: .42; --corona: #62748a; --corona-opacity: .12 }
+    [id$="-dark"]:target ~ #art { color: #fff; --halo: .7; --grid: .34; --corona: #eff6ff; --corona-opacity: .32 }
+    .scene, [id^="state-403"]:target ~ #art .twinkle { display: none }
+    [id^="state-403"]:target ~ #art #eclipse,
+    [id^="state-404"]:target ~ #art #lens,
+    [id^="state-500"]:target ~ #art #supernova { display: inline }
+  </style>
+  <g id="state-403-light"/><g id="state-403-dark"/>
+  <g id="state-404-light"/><g id="state-404-dark"/>
+  <g id="state-500-light"/><g id="state-500-dark"/>
+  <g id="art">
+    <defs>
+      <radialGradient id="halo">
+        <stop offset=".54" stop-color="currentColor"/>
+        <stop offset=".65" stop-color="currentColor" stop-opacity=".38"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="fade">
+        <stop offset=".42" stop-color="white"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="falloff">
+        <ellipse rx="435" ry="268" fill="url(#fade)"/>
+      </mask>
+      <linearGradient id="disk">
+        <stop stop-color="currentColor" stop-opacity="0"/>
+        <stop offset=".21" stop-color="currentColor"/>
+        <stop offset=".79" stop-color="currentColor"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+      </linearGradient>
+      <g id="mesh" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M-445 12Q-270 20 0 0 M-445 55C-214 82-196 20 0 0
+          M-445 106C-154 155-198 40 0 0 M-445 165C-126 236-128 67 0 0
+          M-445 233C-94 323-56 97 0 0 M-445 312C-54 408-3 140 0 0"/>
+        <path d="M-414 0Q-414 108-510 300 M-356 0Q-356 152-462 300
+          M-300 0Q-300 141-394 300 M-244 0Q-243 143-306 300
+          M-189 0Q-186 132-204 300 M-136 0Q-127 154-91 300"/>
+      </g>
+      <g id="plane">
+        <use href="#mesh"/>
+        <use href="#mesh" transform="scale(-1 1)"/>
+      </g>
+      <path id="ray" d="M-372 0C-170 0-158 -4-118 -64A135 135 0 0 1 118 -64C158 -4 170 0 372 0"/>
+      <g id="rays" fill="none" stroke="url(#disk)">
+        <use href="#ray" stroke-width="7"/>
+        <use href="#ray" transform="scale(1.045)" stroke-width="3"/>
+        <use href="#ray" transform="scale(1.095)" stroke-width="2" opacity=".8"/>
+        <use href="#ray" transform="scale(1.14)" stroke-width="1.5" opacity=".6"/>
+        <use href="#ray" transform="scale(1.195)" opacity=".45"/>
+      </g>
+      <path id="star" d="M0 -15Q1 0 14 0Q1 0 0 15Q-1 0 -14 0Q-1 0 0 -15"/>
+      <radialGradient id="corona">
+        <stop offset=".70" stop-color="var(--corona)"/>
+        <stop offset=".82" stop-color="var(--corona)" stop-opacity=".45"/>
+        <stop offset="1" stop-color="var(--corona)" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="sunward" gradientUnits="userSpaceOnUse" x1="-156" y1="34" x2="0" y2="0">
+        <stop stop-color="white"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+      <mask id="crescent" maskUnits="userSpaceOnUse" x="-228" y="-228" width="456" height="456">
+        <circle r="228" fill="url(#sunward)"/>
+      </mask>
+      <linearGradient id="rim" x1="0" y1=".6" x2="1" y2=".4">
+        <stop stop-color="currentColor"/>
+        <stop offset=".7" stop-color="currentColor" stop-opacity=".45"/>
+        <stop offset="1" stop-color="currentColor" stop-opacity=".08"/>
+      </linearGradient>
+      <radialGradient id="moon" cx="0" cy=".61" r=".95">
+        <stop stop-color="#585858"/>
+        <stop offset=".45" stop-color="#171717"/>
+        <stop offset="1" stop-color="black"/>
+      </radialGradient>
+      <radialGradient id="flare">
+        <stop stop-color="white"/>
+        <stop offset=".24" stop-color="white" stop-opacity=".65"/>
+        <stop offset="1" stop-color="white" stop-opacity="0"/>
+      </radialGradient>
+      <g id="ejecta" fill="currentColor">
+        <path d="M-7 -28 0 -245 6 -20 18 -163 12 -32 43 -203 18 -30 52 -156 21 -23 81 -176 33 -38 144 -202 36 -27 134 -143 24 -10Z"/>
+        <path d="M31 -205 29 -177 M64 -204 57 -181 M98 -163 87 -146 M152 -174 138 -157" stroke="currentColor" stroke-width="3"/>
+        <circle cx="86" cy="-205" r="4"/>
+        <circle cx="125" cy="-159" r="2.5"/>
+        <circle cx="53" cy="-212" r="2"/>
+      </g>
+      <g id="burst">
+        <use href="#ejecta"/>
+        <use href="#ejecta" transform="rotate(45) scale(.81)"/>
+        <use href="#ejecta" transform="rotate(90) scale(1.06)"/>
+        <use href="#ejecta" transform="rotate(135) scale(.9)"/>
+      </g>
+    </defs>
+    <g transform="translate(450 300)">
+      <g mask="url(#falloff)" opacity="var(--grid)">
+        <use href="#plane"/>
+        <use href="#plane" transform="scale(1 -1)"/>
+      </g>
+      <g id="eclipse" class="scene">
+        <g fill="currentColor">
+          <circle cx="-216" cy="90" r="2.5"/>
+          <circle cx="243" cy="-46" r="4"/>
+          <circle cx="308" cy="128" r="2"/>
+          <circle cx="-137" cy="-205" r="2"/>
+        </g>
+        <g transform="translate(-16 3.5)">
+          <circle r="228" fill="url(#corona)" mask="url(#crescent)" opacity="var(--corona-opacity)"/>
+          <circle r="184" fill="none" stroke="url(#rim)" stroke-width="1.5" opacity=".52"/>
+          <circle r="171" fill="none" stroke="url(#rim)" stroke-width="2"/>
+          <circle r="160" fill="white" stroke="currentColor" stroke-width="3"/>
+        </g>
+        <circle cx="16" cy="-3.5" r="160" fill="url(#moon)" stroke="url(#rim)" stroke-width="2"/>
+      </g>
+      <g id="supernova" class="scene">
+        <circle r="213" fill="url(#halo)" opacity="var(--halo)"/>
+        <g transform="rotate(12)" fill="none" stroke="url(#disk)">
+          <ellipse rx="398" ry="73" stroke-width="2.5"/>
+          <ellipse rx="375" ry="64" stroke-width="1.5"/>
+          <ellipse rx="313" ry="44" stroke-width="4"/>
+        </g>
+        <g transform="rotate(7)">
+          <use href="#burst"/>
+          <use href="#burst" transform="rotate(180)"/>
+          <use href="#burst" transform="rotate(204) scale(.71)" opacity=".5"/>
+          <use href="#burst" transform="rotate(24) scale(.71)" opacity=".5"/>
+        </g>
+        <circle r="109" fill="url(#flare)"/>
+        <use href="#star" fill="white" transform="rotate(12) scale(9 5)"/>
+        <use href="#star" fill="white" transform="rotate(57) scale(3)"/>
+      </g>
+      <g id="lens" class="scene" transform="rotate(-13) scale(1.04)">
+        <circle r="219" fill="url(#halo)" opacity="var(--halo)"/>
+        <use href="#rays"/>
+        <use href="#rays" transform="scale(1 -1)" opacity=".75"/>
+        <circle r="132" fill="black" stroke="currentColor" stroke-width="3"/>
+        <circle r="126" fill="none" stroke="white" stroke-width="2.5" opacity=".88"/>
+        <circle r="119" fill="none" stroke="white" opacity=".36"/>
+        <g fill="none" stroke="url(#disk)">
+          <ellipse rx="362" ry="10" stroke-width="3"/>
+          <ellipse rx="332" ry="19" stroke-width="1.8"/>
+          <path d="M-364 0C-185 0-165 39 0 39S185 0 364 0" stroke-width="6"/>
+          <path d="M-355 0C-145 0-120 55 0 55S145 0 355 0" stroke-width="2.5"/>
+          <path d="M-364 0C-119 6-99 71 0 71S119 6 364 0" stroke-width="1.5"/>
+        </g>
+        <path fill="white" d="M-132 -2Q0 18 132 -2Q0 36-132 -2Z"/>
+        <path fill="none" stroke="white" stroke-width="3" d="M-131 20Q0 56 131 20"/>
+      </g>
+    </g>
+    <g fill="currentColor">
+      <use class="twinkle" href="#star" x="207" y="171"/>
+      <use class="twinkle" href="#star" x="703" y="383"/>
+      <circle cx="667" cy="140" r="3"/>
+      <circle cx="296" cy="455" r="3"/>
+      <circle cx="245" cy="129" r="2"/>
+      <circle cx="768" cy="332" r="2"/>
+    </g>
+  </g>
+</svg>

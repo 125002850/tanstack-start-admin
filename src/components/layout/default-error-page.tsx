@@ -1,5 +1,7 @@
-import * as React from 'react';
+import type * as React from 'react';
 import { useTheme } from 'next-themes';
+import spruceUrl from '@/assets/empty-state-spruce.svg?url';
+import vercelUrl from '@/assets/empty-state-vercel.svg?url';
 import { Icons } from '@/components/icons';
 import { useOptionalThemeConfig } from '@/components/themes/active-theme';
 import { DEFAULT_THEME } from '@/components/themes/theme.config';
@@ -8,7 +10,17 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export type DefaultErrorCode = '403' | '404' | '500';
-type ErrorIllustrationFamily = 'botanical' | 'monochrome' | 'zen' | 'brutal' | 'astro';
+type ErrorIllustrationFamily =
+  | 'vercel'
+  | 'spruce'
+  | 'claude'
+  | 'botanical'
+  | 'dew'
+  | 'monochrome'
+  | 'notebook'
+  | 'zen'
+  | 'brutal'
+  | 'astro';
 type ErrorIllustrationColorMode = 'light' | 'dark';
 
 type ErrorAction = {
@@ -64,23 +76,39 @@ const ERROR_STYLE: Record<
   }
 };
 
-const ERROR_ILLUSTRATION_MODULES = import.meta.glob<string>(
+// 只打包 URL，避免错误页先加载一个 JS 模块再发起图片请求。
+const ILLUSTRATION_URLS = import.meta.glob<string>(
   [
+    '/src/assets/empty-state-720/*.webp',
     '/src/assets/empty-state-40[34].webp',
     '/src/assets/empty-state-500.webp',
     '/src/assets/empty-state-botanical-dark-*.webp',
-    '/src/assets/empty-state-monochrome-*.webp',
+    '/src/assets/empty-state-spring-*.webp',
+    '/src/assets/empty-state-monochrome-40[34].webp',
+    '/src/assets/empty-state-monochrome-light-500.webp',
+    '/src/assets/empty-state-monochrome-dark-*.webp',
+    '/src/assets/empty-state-claude-*.webp',
+    '/src/assets/empty-state-notebook-*.webp',
     '/src/assets/empty-state-zen-*.webp',
     '/src/assets/empty-state-brutal-*.webp',
-    '/src/assets/empty-state-astro-v2-*.webp'
+    '/src/assets/empty-state-voyage-*.webp'
   ],
   {
-    query: '?url',
+    eager: true,
+    query: '?url&no-inline',
     import: 'default'
   }
 );
 
-const ERROR_ILLUSTRATION_PATH: Record<ErrorIllustrationFamily, Record<DefaultErrorCode, string>> = {
+const ERROR_ILLUSTRATION_PATH: Record<
+  Exclude<ErrorIllustrationFamily, 'spruce' | 'vercel'>,
+  Record<DefaultErrorCode, string>
+> = {
+  dew: {
+    '403': '/src/assets/empty-state-spring-light-403.webp',
+    '404': '/src/assets/empty-state-spring-light-404.webp',
+    '500': '/src/assets/empty-state-spring-light-500.webp'
+  },
   botanical: {
     '403': '/src/assets/empty-state-403.webp',
     '404': '/src/assets/empty-state-404.webp',
@@ -89,7 +117,17 @@ const ERROR_ILLUSTRATION_PATH: Record<ErrorIllustrationFamily, Record<DefaultErr
   monochrome: {
     '403': '/src/assets/empty-state-monochrome-403.webp',
     '404': '/src/assets/empty-state-monochrome-404.webp',
-    '500': '/src/assets/empty-state-monochrome-500.webp'
+    '500': '/src/assets/empty-state-monochrome-light-500.webp'
+  },
+  claude: {
+    '403': '/src/assets/empty-state-claude-403.webp',
+    '404': '/src/assets/empty-state-claude-404.webp',
+    '500': '/src/assets/empty-state-claude-500.webp'
+  },
+  notebook: {
+    '403': '/src/assets/empty-state-notebook-403.webp',
+    '404': '/src/assets/empty-state-notebook-404.webp',
+    '500': '/src/assets/empty-state-notebook-500.webp'
   },
   zen: {
     '403': '/src/assets/empty-state-zen-403.webp',
@@ -102,15 +140,30 @@ const ERROR_ILLUSTRATION_PATH: Record<ErrorIllustrationFamily, Record<DefaultErr
     '500': '/src/assets/empty-state-brutal-500.webp'
   },
   astro: {
-    '403': '/src/assets/empty-state-astro-v2-403.webp',
-    '404': '/src/assets/empty-state-astro-v2-404.webp',
-    '500': '/src/assets/empty-state-astro-v2-500.webp'
+    '403': '/src/assets/empty-state-voyage-light-403.webp',
+    '404': '/src/assets/empty-state-voyage-light-404.webp',
+    '500': '/src/assets/empty-state-voyage-light-500.webp'
   }
 };
 
 const ERROR_ILLUSTRATION_DARK_PATH: Partial<
   Record<ErrorIllustrationFamily, Record<DefaultErrorCode, string>>
 > = {
+  astro: {
+    '403': '/src/assets/empty-state-voyage-dark-403.webp',
+    '404': '/src/assets/empty-state-voyage-dark-404.webp',
+    '500': '/src/assets/empty-state-voyage-dark-500.webp'
+  },
+  monochrome: {
+    '403': '/src/assets/empty-state-monochrome-dark-403.webp',
+    '404': '/src/assets/empty-state-monochrome-dark-404.webp',
+    '500': '/src/assets/empty-state-monochrome-dark-500.webp'
+  },
+  dew: {
+    '403': '/src/assets/empty-state-spring-dark-403.webp',
+    '404': '/src/assets/empty-state-spring-dark-404.webp',
+    '500': '/src/assets/empty-state-spring-dark-500.webp'
+  },
   botanical: {
     '403': '/src/assets/empty-state-botanical-dark-403.webp',
     '404': '/src/assets/empty-state-botanical-dark-404.webp',
@@ -119,51 +172,73 @@ const ERROR_ILLUSTRATION_DARK_PATH: Partial<
 };
 
 const THEME_ILLUSTRATION_FAMILY: Record<string, ErrorIllustrationFamily> = {
-  claude: 'zen',
+  claude: 'claude',
   neobrutualism: 'brutal',
-  supabase: 'botanical',
-  vercel: 'monochrome',
+  supabase: 'spruce',
+  vercel: 'vercel',
   mono: 'monochrome',
-  notebook: 'zen',
-  'light-green': 'botanical',
+  notebook: 'notebook',
+  'light-green': 'dew',
   zen: 'zen',
   'astro-vista': 'astro',
   whatsapp: 'botanical'
 };
 
 const ILLUSTRATION_FRAME_CLASS_NAME: Record<ErrorIllustrationFamily, string> = {
-  botanical:
-    'before:absolute before:inset-x-[16%] before:inset-y-[20%] before:-z-10 before:rounded-full before:bg-primary/8 before:blur-3xl dark:before:bg-primary/12',
-  monochrome:
-    'before:absolute before:inset-x-[18%] before:inset-y-[22%] before:-z-10 before:rounded-full before:bg-muted/70 before:blur-3xl dark:before:bg-muted/30',
-  zen: 'before:absolute before:inset-x-[18%] before:inset-y-[22%] before:-z-10 before:rounded-full before:bg-accent/45 before:blur-3xl dark:before:bg-accent/20',
+  botanical: 'mix-blend-multiply dark:mix-blend-screen',
+  monochrome: '',
+  dew: '',
+  vercel: '',
+  spruce: '',
+  claude: '',
+  notebook: '',
+  zen: '',
   brutal:
     'before:absolute before:inset-x-[16%] before:inset-y-[18%] before:-z-10 before:rounded-full before:bg-card/70 before:blur-3xl dark:before:bg-card/35',
-  astro:
-    'before:absolute before:inset-x-[14%] before:inset-y-[18%] before:-z-10 before:rounded-full before:bg-primary/8 before:blur-3xl dark:before:bg-primary/15'
+  astro: ''
 };
 
 const ILLUSTRATION_IMAGE_CLASS_NAME: Record<ErrorIllustrationFamily, string> = {
-  botanical:
-    'contrast-[1.08] saturate-[1.08] drop-shadow-[0_16px_22px_color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:brightness-90 dark:saturate-[0.9]',
-  monochrome:
-    'drop-shadow-[0_16px_20px_color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:brightness-95',
-  zen: 'drop-shadow-[0_16px_20px_color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:brightness-95',
+  botanical: 'brightness-[1.015] dark:brightness-110',
+  monochrome: 'mask-intersect',
+  dew: '',
+  vercel: '',
+  spruce: 'dark:brightness-110',
+  claude: 'dark:brightness-110',
+  notebook: 'saturate-[0.6] drop-shadow-sm dark:brightness-[0.76] dark:saturate-[0.45]',
+  zen: 'saturate-[0.75] dark:brightness-90',
   brutal:
     'drop-shadow-[0_16px_18px_color-mix(in_oklab,var(--foreground)_16%,transparent)] dark:drop-shadow-[0_0_1px_color-mix(in_oklab,var(--foreground)_38%,transparent)]',
   astro:
-    'contrast-[1.06] saturate-[1.08] drop-shadow-[0_18px_24px_color-mix(in_oklab,var(--primary)_16%,transparent)]'
+    'mask-intersect mask-[linear-gradient(to_right,transparent,black_5%,black_95%,transparent),linear-gradient(transparent,black_7%,black_93%,transparent)]'
 };
 
-const ILLUSTRATION_SCALE_CLASS_NAME: Record<
+const ILLUSTRATION_STATE_CLASS_NAME: Record<
   ErrorIllustrationFamily,
   Record<DefaultErrorCode, string>
 > = {
-  botanical: { '403': 'scale-100', '404': 'scale-[1.08]', '500': 'scale-[1.06]' },
-  monochrome: { '403': 'scale-[1.04]', '404': 'scale-[0.98]', '500': 'scale-[1.08]' },
-  zen: { '403': 'scale-100', '404': 'scale-[0.92]', '500': 'scale-[0.96]' },
+  vercel: { '403': 'scale-100', '404': 'scale-100', '500': 'scale-100' },
+  spruce: { '403': 'scale-100', '404': 'scale-100', '500': 'scale-100' },
+  botanical: { '403': 'scale-[0.9]', '404': 'scale-[0.9]', '500': 'scale-[0.9]' },
+  dew: {
+    '403': 'scale-[0.75]',
+    '404': 'scale-[0.8]',
+    '500': 'scale-[0.87]'
+  },
+  monochrome: {
+    '403': 'mask-[linear-gradient(to_right,transparent,black_27%,black_73%,transparent),linear-gradient(transparent,black_22%,black_84%,transparent)]',
+    '404': 'mask-[linear-gradient(to_right,transparent,black_20%,black_65%,transparent),linear-gradient(transparent,black_26%,black_74%,transparent)]',
+    '500': 'mask-[linear-gradient(to_right,transparent,black_24%,black_76%,transparent),linear-gradient(transparent,black_12%,black_86%,transparent)]'
+  },
+  claude: { '403': 'scale-[0.95]', '404': 'scale-[1.04]', '500': 'scale-100' },
+  notebook: {
+    '403': '-rotate-2 scale-[0.86]',
+    '404': 'rotate-[1.5deg] scale-[0.88]',
+    '500': '-rotate-[0.75deg] scale-[0.88]'
+  },
+  zen: { '403': 'scale-[0.86]', '404': 'scale-[0.82]', '500': 'scale-[0.86]' },
   brutal: { '403': 'scale-[0.96]', '404': 'scale-[0.94]', '500': 'scale-[0.92]' },
-  astro: { '403': 'scale-100', '404': 'scale-[1.08]', '500': 'scale-[0.95]' }
+  astro: { '403': 'scale-[0.94]', '404': 'scale-[0.96]', '500': 'scale-100' }
 };
 
 type ErrorIllustrationProps = {
@@ -186,55 +261,44 @@ function getDocumentColorMode(): ErrorIllustrationColorMode {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
 }
 
-function loadErrorIllustrationUrl(
-  code: DefaultErrorCode,
-  family: ErrorIllustrationFamily,
-  colorMode: ErrorIllustrationColorMode
-) {
+function resolveIllustrationSource({ code, family, colorMode }: ErrorIllustrationProps) {
+  if (family === 'vercel') return { src: `${vercelUrl}#state-${code}-${colorMode}` };
+  if (family === 'spruce') return { src: `${spruceUrl}#state-${code}` };
+
   const path =
     (colorMode === 'dark' ? ERROR_ILLUSTRATION_DARK_PATH[family]?.[code] : undefined) ??
     ERROR_ILLUSTRATION_PATH[family][code];
-  return ERROR_ILLUSTRATION_MODULES[path]?.();
+  return {
+    src: ILLUSTRATION_URLS[path],
+    compact: ILLUSTRATION_URLS[path.replace('/assets/', '/assets/empty-state-720/')]
+  };
 }
 
 function ErrorIllustrationImage({ code, family, colorMode }: ErrorIllustrationProps) {
-  const [src, setSrc] = React.useState<string>();
-
-  React.useEffect(() => {
-    let cancelled = false;
-    setSrc(undefined);
-
-    void loadErrorIllustrationUrl(code, family, colorMode)
-      ?.then((url) => {
-        if (!cancelled) {
-          setSrc(url);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSrc(undefined);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [code, colorMode, family]);
+  const { src, compact } = resolveIllustrationSource({ code, family, colorMode });
 
   return (
-    <div
+    <picture
       className={cn(
-        'relative isolate mx-auto aspect-[3/2] w-full max-w-[34rem]',
+        'relative isolate mx-auto block aspect-[3/2] w-full max-w-[34rem]',
         ILLUSTRATION_FRAME_CLASS_NAME[family]
       )}
     >
+      {/* 34rem × 1.25 或 (392px - 页面两侧 32px) × 2 均不超过 720px。 */}
+      {compact && (
+        <source
+          media='(max-resolution: 1.25dppx), (max-width: 392px) and (max-resolution: 2dppx)'
+          srcSet={compact}
+        />
+      )}
       <img
         alt=''
         aria-hidden='true'
+        loading='lazy'
         className={cn(
           'size-full object-contain transition-[filter,transform] duration-300',
           ILLUSTRATION_IMAGE_CLASS_NAME[family],
-          ILLUSTRATION_SCALE_CLASS_NAME[family][code]
+          ILLUSTRATION_STATE_CLASS_NAME[family][code]
         )}
         data-error-illustration={code}
         data-error-illustration-family={family}
@@ -242,25 +306,18 @@ function ErrorIllustrationImage({ code, family, colorMode }: ErrorIllustrationPr
         data-testid='default-error-illustration'
         src={src}
       />
-      {family === 'astro' && (
-        <span
-          aria-hidden='true'
-          className='border-primary/30 bg-background/90 text-foreground/70 absolute right-[14%] bottom-[13%] rounded-full border px-2.5 py-1 font-mono text-[0.625rem] font-medium tracking-[0.16em] shadow-sm backdrop-blur-sm'
-        >
-          HTTP {code}
-        </span>
-      )}
-    </div>
+    </picture>
   );
 }
 
-function ErrorIllustration({ code }: { code: DefaultErrorCode }) {
+export function ErrorIllustration({ code, theme }: { code: DefaultErrorCode; theme?: string }) {
   const themeConfig = useOptionalThemeConfig();
   const { resolvedTheme } = useTheme();
   const family = resolveErrorIllustrationFamily(
-    themeConfig?.activeTheme ?? getDocumentActiveTheme()
+    theme ?? themeConfig?.activeTheme ?? getDocumentActiveTheme()
   );
-  const colorMode = resolvedTheme === 'dark' ? 'dark' : getDocumentColorMode();
+  const colorMode =
+    resolvedTheme === 'light' || resolvedTheme === 'dark' ? resolvedTheme : getDocumentColorMode();
 
   return <ErrorIllustrationImage code={code} family={family} colorMode={colorMode} />;
 }
