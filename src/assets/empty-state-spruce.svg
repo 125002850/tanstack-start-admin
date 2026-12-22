@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" fill-rule="evenodd">
+  <defs>
+    <!-- 同一字身，字宽 240，基线 324。 -->
+    <path id="four" d="M154 9 222 0Q202 27 202 92V213Q228 210 242 197L231 240H202V274Q202 312 237 319V324H97V319Q138 313 138 273V236C90 230 43 225 0 244L4 215ZM138 68 30 215Q74 201 138 209Z"/>
+    <path id="zero" d="M120 0C282 0 276 328 120 328S-42 0 120 0ZM126 15C53 10 62 306 115 313S185 20 126 15Z"/>
+    <path id="three" d="M15 85Q38 0 125 0C248 0 249 117 139 147C284 150 248 329 103 329Q30 329 4 289L30 238Q55 313 106 313C186 313 183 157 75 161L80 146C183 136 173 16 114 16Q60 16 15 85Z"/>
+    <path id="five" d="M43 8H175Q209 8 221 0L203 61H55L44 139C248 52 301 329 100 329Q44 329 4 295L22 240Q48 311 101 311C200 311 172 97 23 170Z"/>
+    <clipPath id="digits403">
+      <use href="#four" x="66" y="138"/>
+      <use href="#zero" x="330" y="136"/>
+      <use href="#three" x="601" y="136"/>
+    </clipPath>
+    <clipPath id="digits404">
+      <use href="#four" x="66" y="138"/>
+      <use href="#zero" x="330" y="136"/>
+      <use href="#four" x="592" y="138"/>
+    </clipPath>
+    <clipPath id="digits500">
+      <use href="#five" x="67" y="136"/>
+      <use href="#zero" x="330" y="136"/>
+      <use href="#zero" x="593" y="136"/>
+    </clipPath>
+    <mask id="fracture">
+      <rect width="900" height="600" fill="white"/>
+      <path fill="black" d="M823 152 777 202 803 214 751 276 729 279 774 220 749 209 789 150Z"/>
+      <path fill="black" d="M787 222 838 250 800 239 808 273 785 232Z M768 199 735 184 721 146 741 178 776 188Z"/>
+    </mask>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#206e5b"/>
+      <stop offset=".48" stop-color="#80b6a2"/>
+      <stop offset=".72" stop-color="#add1be"/>
+      <stop offset="1" stop-color="#7eac9a"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#dceee5" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#e1eee4" stop-opacity=".66"/>
+      <stop offset="1" stop-color="#dceee5" stop-opacity="0"/>
+    </linearGradient>
+    <path id="fir" d="M0 0 -3 17 -1 16 -7 28 -3 26 -10 40 -5 38 -14 53 -6 50 -17 67 -8 64 -18 79 -7 75 -22 94 -2 87 -1 105H1L2 87 20 93 9 76 18 80 7 62 16 68 7 49 13 54 5 36 10 41 3 25 7 28 1 15 3 17Z"/>
+    <g id="grove">
+      <use href="#fir" transform="translate(0 14) scale(.7)"/>
+      <use href="#fir" transform="translate(13 23) scale(.48)"/>
+      <use href="#fir" transform="translate(27 -6) scale(.94)"/>
+      <use href="#fir" transform="translate(44 15) scale(.56)"/>
+      <use href="#fir" transform="translate(56 1) scale(.76)"/>
+      <use href="#fir" transform="translate(69 30) scale(.48)"/>
+      <use href="#fir" transform="translate(82 9) scale(.72)"/>
+      <path d="M-4 58H93V175H-4Z"/>
+    </g>
+    <pattern id="wood" width="90" height="220" patternUnits="userSpaceOnUse" x="0" y="370">
+      <use href="#grove" y="8" fill="#124c41"/>
+    </pattern>
+    <!-- 仅柔化远林，保留前景树冠与字形的锐度。 -->
+    <filter id="haze">
+      <feGaussianBlur stdDeviation="1.5"/>
+    </filter>
+    <g id="ridge">
+      <use href="#grove"/>
+      <use href="#grove" x="90" y="-8"/>
+      <use href="#grove" x="180" y="3"/>
+      <use href="#grove" x="270" y="-4"/>
+    </g>
+    <path id="line" d="M12 245C146 279 209 99 334 168S491 229 572 167 733 136 901 219"/>
+    <g id="lines">
+      <use href="#line"/>
+      <use href="#line" y="9"/>
+      <use href="#line" y="18"/>
+      <use href="#line" y="27"/>
+    </g>
+    <g id="landscape">
+      <path fill="url(#sky)" d="M0 132H900V470H0Z"/>
+      <g stroke="#d5efcf" fill="none" opacity=".56" stroke-width="1.6">
+        <use href="#lines" y="-48"/>
+        <use href="#lines" y="-12"/>
+        <use href="#lines" y="24"/>
+      </g>
+      <path fill="#558e80" d="M0 333 118 305 150 309 232 262 258 276 320 250 479 328 604 302 676 260 704 267 769 229 900 282V470H0Z"/>
+      <g fill="#397968" opacity=".72" filter="url(#haze)">
+        <use href="#ridge" transform="translate(24 310) skewY(-17) scale(.72 .58)"/>
+        <use href="#ridge" transform="translate(280 230) skewY(14) scale(.65 .58)"/>
+        <use href="#ridge" transform="translate(510 290) skewY(-15) scale(.72 .58)"/>
+        <use href="#ridge" transform="translate(766 220) skewY(18) scale(.62 .58)"/>
+      </g>
+      <path fill="url(#mist)" d="M0 241H900V363H0Z"/>
+      <path fill="#357969" d="M0 313 122 334 251 289 330 335 451 357 558 298 613 324 660 314 740 350 900 289V470H0Z"/>
+      <path fill="url(#mist)" d="M0 277H900V405H0Z"/>
+      <g fill="#276a59" transform="translate(0 -14)" filter="url(#haze)">
+        <use href="#ridge" transform="translate(0 351) skewY(-16) scale(.7 .92)"/>
+        <use href="#ridge" transform="translate(250 281) skewY(17) scale(.54 .85)"/>
+        <use href="#ridge" transform="translate(440 341) skewY(-17) scale(.65 .94)"/>
+        <use href="#ridge" transform="translate(672 271) skewY(14) scale(.72 .9)"/>
+      </g>
+      <path fill="url(#mist)" d="M0 310H900V455H0Z"/>
+      <path fill="url(#wood)" d="M0 370H900V470H0Z"/>
+    </g>
+  </defs>
+  <style>
+    .scene { display: none }
+    .scene:target { display: inline }
+  </style>
+  <g id="state-403" class="scene" fill="#124c41">
+    <use href="#landscape" clip-path="url(#digits403)"/>
+    <use href="#fir" transform="translate(229 294) scale(1.2)"/>
+    <path fill="#80b6a2" d="M395 366 414 350 438 367 467 355 482 343 507 358 476 429 423 429Z"/>
+    <use href="#fir" transform="translate(446 344) scale(.8)" fill="#417e69"/>
+    <path fill="#417e69" d="M398 388Q457 427 497 369L473 442Q450 460 424 447Z"/>
+    <use href="#fir" transform="translate(405 310) scale(1.17)"/>
+    <use href="#fir" transform="translate(487 277) scale(1.47)"/>
+    <use href="#fir" transform="translate(781 307) scale(.94)"/>
+  </g>
+  <g id="state-404" class="scene">
+    <use href="#landscape" clip-path="url(#digits404)"/>
+    <!-- 林间小径穿过字底，向远处的雾中收窄。 -->
+    <ellipse cx="450" cy="300" rx="53" ry="151" fill="url(#mist)"/>
+    <path fill="#79ac96" d="M391 339Q430 366 463 343T514 327L490 425H410Z"/>
+    <path fill="#206e5b" d="M386 356Q425 392 509 352L482 433H414Z"/>
+    <path fill="#dceee5" d="M450 330C504 346 386 358 451 379S423 410 416 447Q440 455 473 450C459 418 533 402 465 376S502 345 450 330Z"/>
+    <g fill="#124c41">
+      <use href="#fir" transform="translate(214 310) scale(1.12)"/>
+      <use href="#fir" transform="translate(540 315) scale(.78)"/>
+      <use href="#fir" transform="translate(790 327) scale(.94)"/>
+    </g>
+    <g fill="#508e79" transform="translate(91 54) scale(.8)">
+      <path d="M391 266Q407 264 417 273Q424 258 444 256Q427 263 419 281Q406 270 391 266Z"/>
+      <path d="M450 231Q462 230 469 237Q477 227 490 229Q477 232 469 243Q461 235 450 231Z"/>
+    </g>
+  </g>
+  <g id="state-500" class="scene">
+    <use href="#landscape" clip-path="url(#digits500)" mask="url(#fracture)"/>
+    <g fill="#124c41">
+      <use href="#fir" transform="translate(253 313) scale(.96)"/>
+      <use href="#fir" transform="translate(541 315) scale(.78)"/>
+      <use href="#fir" transform="translate(629 294) scale(1.08)"/>
+    </g>
+    <path fill="#206e5b" d="M790 167 799 115 820 101 811 143Z M820 188 850 166 860 179Z"/>
+    <path fill="#80b6a2" d="M790 167 799 115 782 138Z M820 188 850 166 835 163Z M830 143 852 119 837 123Z"/>
+  </g>
+</svg>

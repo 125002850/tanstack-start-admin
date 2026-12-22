@@ -19,7 +19,7 @@ function getTransitionOrigin(event: React.MouseEvent<HTMLButtonElement>) {
   };
 }
 
-export function ThemeModeToggle() {
+export function ThemeModeToggle({ showShortcut = true }: { showShortcut?: boolean }) {
   const { toggleThemeMode } = useThemeMode();
 
   const handleThemeToggle = React.useCallback(
@@ -89,7 +89,7 @@ export function ThemeModeToggle() {
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        切换主题模式 <Kbd>D D</Kbd>
+        切换主题模式 {showShortcut && <Kbd>D D</Kbd>}
       </TooltipContent>
     </Tooltip>
   );
