@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { mockIamSession } from './support/mock-iam-session';
+import { mockLoginInfo } from './support/mock-login-info';
 
 test('@workspace-v2 缺省图小图和高清图保持同一画面', async ({ page }) => {
   const assets = 'src/assets';
@@ -41,7 +41,7 @@ for (const dpr of [1, 2]) {
     test.use({ viewport: { width: 1366, height: 850 }, deviceScaleFactor: dpr });
 
     test('@workspace-v2 工作台不下载缺省图，404 只下载对应清晰度的一张', async ({ page }) => {
-      await mockIamSession(page);
+      await mockLoginInfo(page);
       await page.addInitScript(() => localStorage.setItem('active_theme', 'whatsapp'));
       const images: string[] = [];
       page.on('request', (request) => {
