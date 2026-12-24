@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { DataTableEditorKeyboardShell } from '@/components/data-table/editing/cells/data-table-editor-keyboard-shell';
-import { DATA_TABLE_TEMPORAL_CALENDAR_CLASS_NAMES } from '@/components/data-table/editing/cells/data-table-temporal-calendar-layout';
+import { TEMPORAL_CALENDAR_CLASS_NAMES } from '@/components/ui/temporal-calendar-layout';
 import {
   dataTableDateValueToLocalDate,
   localDateToDataTableDateValue
@@ -208,7 +208,7 @@ function DateTimeEditor<TData>({
               if (date) updateDateAndTime(localDateToDataTableDateValue(date), timeValue);
             }}
             className='w-full p-0'
-            classNames={DATA_TABLE_TEMPORAL_CALENDAR_CLASS_NAMES}
+            classNames={TEMPORAL_CALENDAR_CLASS_NAMES}
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- DayPicker owns the documented roving tabindex target when the editor opens.
             autoFocus
           />

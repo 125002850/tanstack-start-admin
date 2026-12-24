@@ -3,6 +3,8 @@ import * as SheetPrimitive from '@radix-ui/react-dialog';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
+const SHEET_ENTER_ANIMATION = 'enter';
+
 const FIRST_FIELD_SELECTOR = [
   'input:not([type="hidden"])',
   'textarea',
@@ -79,6 +81,7 @@ function SheetContent({
   onAfterClose,
   onCloseAutoFocus,
   onOpenAutoFocus,
+  onAnimationEnd,
   autoFocusFirstField = false,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
@@ -87,13 +90,48 @@ function SheetContent({
   autoFocusFirstField?: boolean;
 }) {
   const contentRef = React.useRef<React.ElementRef<typeof SheetPrimitive.Content>>(null);
-  const hasAutoFocusedFirstFieldRef = React.useRef(false);
+  const pendingFieldFocusRef = React.useRef(false);
+
+  const tryAutoFocusFirstField = React.useCallback(
+    (content: HTMLElement) => {
+      if (
+        !autoFocusFirstField ||
+        !pendingFieldFocusRef.current ||
+        content.dataset.state !== 'open'
+      ) {
+        return;
+      }
+
+      if (content.ownerDocument.activeElement !== content) {
+        pendingFieldFocusRef.current = false;
+        return;
+      }
+
+      const isEntering = content
+        .getAnimations?.()
+        .some(
+          (animation) =>
+            'animationName' in animation &&
+            animation.animationName === SHEET_ENTER_ANIMATION &&
+            animation.playState !== 'finished'
+        );
+      if (isEntering) return;
+
+      const target = getFirstFocusableField(content);
+      if (!target) return;
+
+      pendingFieldFocusRef.current = false;
+      focusFirstField(target);
+    },
+    [autoFocusFirstField]
+  );
+
   const handleCloseAutoFocus = React.useCallback(
     (event: Event) => {
       try {
         onCloseAutoFocus?.(event);
       } finally {
-        hasAutoFocusedFirstFieldRef.current = false;
+        pendingFieldFocusRef.current = false;
         onAfterClose?.();
       }
     },
@@ -107,35 +145,19 @@ function SheetContent({
         return;
       }
 
-      const target = getFirstFocusableField(event.currentTarget as HTMLElement);
-      if (!target) {
-        return;
-      }
-
+      const content = event.currentTarget as HTMLElement;
       event.preventDefault();
-      focusFirstField(target);
-      hasAutoFocusedFirstFieldRef.current = true;
+      pendingFieldFocusRef.current = true;
+      // Keep keyboard focus inside the sheet while it slides in.
+      content.focus({ preventScroll: true });
+      tryAutoFocusFirstField(content);
     },
-    [autoFocusFirstField, onOpenAutoFocus]
+    [autoFocusFirstField, onOpenAutoFocus, tryAutoFocusFirstField]
   );
 
   React.useEffect(() => {
-    if (!autoFocusFirstField || hasAutoFocusedFirstFieldRef.current) {
-      return;
-    }
-
     const content = contentRef.current;
-    if (!content) {
-      return;
-    }
-
-    const target = getFirstFocusableField(content);
-    if (!target) {
-      return;
-    }
-
-    focusFirstField(target);
-    hasAutoFocusedFirstFieldRef.current = true;
+    if (content) tryAutoFocusFirstField(content);
   });
 
   return (
@@ -146,6 +168,15 @@ function SheetContent({
         data-slot='sheet-content'
         onCloseAutoFocus={handleCloseAutoFocus}
         onOpenAutoFocus={handleOpenAutoFocus}
+        onAnimationEnd={(event) => {
+          onAnimationEnd?.(event);
+          if (
+            event.target === event.currentTarget &&
+            event.animationName === SHEET_ENTER_ANIMATION
+          ) {
+            tryAutoFocusFirstField(event.currentTarget);
+          }
+        }}
         className={cn(
           'bg-background data-[state=open]:animate-in data-[state=closed]:animate-out fixed z-50 flex flex-col gap-4 px-6 py-6 shadow-lg transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-500',
           side === 'right' &&

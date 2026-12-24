@@ -1,5 +1,6 @@
 import type { Column } from '@tanstack/react-table';
 import { cleanup, render, screen } from '@testing-library/react';
+import { startOfMonth, subDays } from 'date-fns';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,8 +14,9 @@ vi.mock('@/components/ui/popover', () => ({
   )
 }));
 
-function createColumn(filterValue?: unknown) {
+function createColumn(filterValue?: unknown, maxRangeDays?: number) {
   return {
+    columnDef: { meta: { maxRangeDays } },
     getFilterValue: () => filterValue,
     setFilterValue: vi.fn()
   } as unknown as Column<unknown, unknown>;
@@ -33,5 +35,14 @@ describe('DataTableDateFilter', () => {
     render(<DataTableDateFilter column={createColumn()} title='创建日期' multiple />);
 
     expect(screen.getByText('一')).toBeInTheDocument();
+  });
+
+  it('allows day 180 and disables day 181 including the first day', () => {
+    const first = subDays(startOfMonth(new Date()), 168);
+    render(
+      <DataTableDateFilter column={createColumn([first.getTime(), undefined], 180)} multiple />
+    );
+    expect(screen.getByText('12')).toBeEnabled();
+    expect(screen.getByText('13')).toBeDisabled();
   });
 });

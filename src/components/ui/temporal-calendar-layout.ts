@@ -1,4 +1,4 @@
-export const DATA_TABLE_TEMPORAL_CALENDAR_CLASS_NAMES = {
+export const TEMPORAL_CALENDAR_CLASS_NAMES = {
   months: 'relative flex w-full flex-col gap-2 sm:flex-row',
   month: 'flex w-full flex-col gap-4',
   nav: 'absolute inset-x-0 top-0 flex h-8 w-full items-center justify-between gap-1',
