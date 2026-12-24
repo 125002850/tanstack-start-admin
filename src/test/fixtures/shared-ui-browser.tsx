@@ -17,7 +17,8 @@ import { TextDiff } from '@/components/text-diff/text-diff';
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import KBar from '@/components/kbar';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetFooter, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { SearchCombobox } from '@/components/ui/search-combobox';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { MultipleChoiceCombobox } from '@/components/ui/choice-combobox';
 import { Input } from '@/components/ui/input';
@@ -102,6 +103,9 @@ function DateExample() {
 }
 
 function SheetExample() {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [choice, setChoice] = useState<(typeof choices)[number] | null>(null);
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [value, setValue] = useState<string[]>([]);
   return (
@@ -124,6 +128,27 @@ function SheetExample() {
           avoidCollisions={false}
         />
         <div ref={setHost} data-testid='choice-host' />
+        <SearchCombobox
+          items={choices.filter((item) => item.label.includes(query))}
+          value={choice}
+          onValueChange={setChoice}
+          open={open}
+          onOpenChange={setOpen}
+          inputValue={query}
+          onInputValueChange={setQuery}
+          triggerLabel='抽屉搜索'
+          placeholder='选择候选'
+          searchPlaceholder='搜索候选'
+          emptyText='暂无候选'
+          itemToStringLabel={(item) => item?.label ?? ''}
+          itemToStringValue={(item) => item?.value ?? ''}
+          isItemEqualToValue={(a, b) => a?.value === b?.value}
+          getItemKey={(item) => item.value}
+          renderItem={(item) => item.label}
+        />
+        <SheetFooter>
+          <Button>保存选择</Button>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
