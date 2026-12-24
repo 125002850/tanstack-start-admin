@@ -297,6 +297,11 @@ pnpm preview   # 本地预览构建产物
 
 `dist/` 目录为构建输出，包含 `index.html` 与 `assets/` 静态资源。
 
+### 构建体积分析
+
+- `pnpm bundle:check` 检查已有 `dist/` 是否满足项目体积预算。
+- `pnpm bundle:report` 在内存中执行生产构建，输出 `artifacts/bundle-production.json`，不覆盖 `dist/`。报告列出入口与各路由的 JS 文件、原始和 Gzip 字节数、重复依赖及生成代码保留情况。路由增量按静态依赖和路由拆包计算，不含交互后才加载的模块、接口响应或图片。
+
 ### 部署方式
 
 `dist/` 目录为构建输出，可部署到任意静态文件服务器（Nginx、Vercel、Netlify、Cloudflare Pages 等）。

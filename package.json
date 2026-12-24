@@ -7,6 +7,7 @@
     "dev": "vite dev",
     "build": "vite build",
     "bundle:check": "node scripts/check-bundle-budget.mjs dist",
+    "bundle:report": "node scripts/bundle-report.mjs",
     "analyze": "ANALYZE=true vite build",
     "preview": "vite preview",
     "openapi:fetch": "npx openapi-client fetch-spec && pnpm openapi:validate",

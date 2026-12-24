@@ -4,6 +4,8 @@ import viteReact from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { visualizer } from 'rollup-plugin-visualizer';
 
+import { createPreloadFilter, viteCodeSplitting } from './vite.code-splitting';
+
 function normalizeBasePath(value: string | undefined) {
   if (!value || value === '/') {
     return '/';
@@ -19,6 +21,7 @@ function escapeRegExp(value: string) {
 }
 
 export default defineConfig(({ mode }) => {
+  const preload = createPreloadFilter();
   const env = loadEnv(mode, process.cwd(), '');
   const appGateway = process.env.APP_GATEWAY ?? env.APP_GATEWAY ?? '';
   const proxyUrl = process.env.PROXY_URL ?? env.PROXY_URL;
@@ -54,6 +57,7 @@ export default defineConfig(({ mode }) => {
       allowedHosts: ['louise-outlets-off-ambient.trycloudflare.com']
     },
     plugins: [
+      preload.plugin,
       tailwindcss(),
       tanstackRouter({ target: 'react', autoCodeSplitting: true }),
       viteReact(),
@@ -74,6 +78,8 @@ export default defineConfig(({ mode }) => {
       }
     },
     build: {
+      modulePreload: { resolveDependencies: preload.resolveDependencies },
+      rolldownOptions: { output: { codeSplitting: viteCodeSplitting } },
       target: ['chrome111', 'edge111', 'firefox114', 'safari16.4'],
       cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4']
     }
