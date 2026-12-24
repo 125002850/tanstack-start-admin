@@ -1,4 +1,4 @@
-import { useKBar } from 'kbar';
+import { useKBar } from 'kbar/lib/useKBar';
 import { Icons } from '@/components/icons';
 import { Button } from './ui/button';
 

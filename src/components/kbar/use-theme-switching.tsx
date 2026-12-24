@@ -1,4 +1,4 @@
-import { useRegisterActions } from 'kbar';
+import { useRegisterActions } from 'kbar/lib/useRegisterActions';
 import { useThemeMode } from '@/components/themes/use-theme-mode';
 import { useThemeConfig } from '@/components/themes/active-theme';
 import { THEMES } from '@/components/themes/theme.config';

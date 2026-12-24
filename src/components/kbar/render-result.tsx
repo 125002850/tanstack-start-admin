@@ -1,4 +1,5 @@
-import { KBarResults, useMatches } from 'kbar';
+import { KBarResults } from 'kbar/lib/KBarResults';
+import { useMatches } from 'kbar/lib/useMatches';
 import ResultItem from './result-item';
 
 export default function RenderResults() {
