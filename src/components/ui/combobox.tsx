@@ -111,7 +111,8 @@ const ComboboxContent = React.forwardRef<
   forwardedRef
 ) {
   return (
-    <ComboboxPrimitive.Portal container={container}>
+    // 保留浮层的 DOM 归属，避免挂载节点在 Sheet 等容器中额外占用 gap。
+    <ComboboxPrimitive.Portal container={container} className='contents'>
       <ComboboxPrimitive.Positioner
         side={side}
         sideOffset={sideOffset}

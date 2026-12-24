@@ -450,6 +450,24 @@ test('虚拟明细表按内容测量行高并对齐后续行', async ({ page }) 
   await expect(viewport.getByText('R-0399', { exact: true })).toBeVisible();
 });
 
+test('抽屉内搜索下拉框开关时底部按钮位置保持不变', async ({ page }) => {
+  await page.getByRole('button', { name: '打开聚焦示例' }).click();
+  const sheet = page.getByRole('dialog', { name: '聚焦示例' });
+  await expect(sheet.getByLabel('首个字段')).toBeFocused();
+  const save = sheet.getByText('保存选择', { exact: true });
+  const buttonTop = () => save.evaluate((el) => el.getBoundingClientRect().top);
+  const initialTop = await buttonTop();
+  const trigger = sheet.getByLabel('抽屉搜索');
+  await trigger.click();
+  const option = sheet.getByRole('option', { name: '候选 A' });
+  await expect(option).toBeVisible();
+  expect(await buttonTop()).toBe(initialTop);
+  await option.click();
+  await expect(option).toBeHidden();
+  await expect(trigger).toContainText('候选 A');
+  expect(await buttonTop()).toBe(initialTop);
+});
+
 test('抽屉入场后聚焦，选择器在指定容器展开并逐层关闭', async ({ page }) => {
   const trigger = page.getByRole('button', { name: '打开聚焦示例' });
   await page.addStyleTag({
