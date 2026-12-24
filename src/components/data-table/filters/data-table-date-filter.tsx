@@ -1,4 +1,5 @@
 import type { Column } from '@tanstack/react-table';
+import { addDays, subDays } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 import { Icons } from '@/components/icons';
 import * as React from 'react';
@@ -64,6 +65,7 @@ export function DataTableDateFilter<TData>({
   title,
   multiple
 }: DataTableDateFilterProps<TData>) {
+  const maxRangeDays = multiple ? column.columnDef.meta?.maxRangeDays : undefined;
   const columnFilterValue = column.getFilterValue();
 
   const selectedDates = React.useMemo<DateSelection>(() => {
@@ -84,6 +86,12 @@ export function DataTableDateFilter<TData>({
     const date = parseAsDate(timestamps[0]);
     return date ? [date] : [];
   }, [columnFilterValue, multiple]);
+
+  const start = getIsDateRange(selectedDates) && !selectedDates.to ? selectedDates.from : undefined;
+  const disabled =
+    maxRangeDays && start
+      ? [{ before: subDays(start, maxRangeDays - 1) }, { after: addDays(start, maxRangeDays - 1) }]
+      : undefined;
 
   const onSelect = React.useCallback(
     (date: Date | DateRange | undefined) => {
@@ -201,6 +209,8 @@ export function DataTableDateFilter<TData>({
         {multiple ? (
           <Calendar
             mode='range'
+            resetOnSelect={!!maxRangeDays}
+            disabled={disabled}
             locale={zhCN}
             selected={
               getIsDateRange(selectedDates) ? selectedDates : { from: undefined, to: undefined }
@@ -215,6 +225,11 @@ export function DataTableDateFilter<TData>({
             onSelect={onSelect}
           />
         )}
+        {maxRangeDays ? (
+          <p className='text-muted-foreground pb-2 text-center text-xs'>
+            最多选择 {maxRangeDays} 天（含首尾）
+          </p>
+        ) : null}
       </PopoverContent>
     </Popover>
   );

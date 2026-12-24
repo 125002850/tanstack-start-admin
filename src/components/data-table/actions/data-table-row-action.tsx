@@ -72,7 +72,7 @@ const MemoizedRowActionButton = React.memo(RowActionButton) as typeof RowActionB
 export function DataTableRowActions<TData>({
   row,
   actions,
-  maxVisible = DATA_TABLE_ROW_ACTIONS_MAX_VISIBLE
+  maxVisible
 }: DataTableRowActionsProps<TData>) {
   const [sheetAction, setSheetAction] = React.useState<DataTableRowAction<TData> | null>(null);
   const [sheetOpen, setSheetOpen] = React.useState(false);
@@ -175,8 +175,14 @@ export function DataTableRowActions<TData>({
   const resolvedActions = actions.filter(
     (action) => !resolveRowActionValue(action.hidden ?? false, row)
   );
-  const visibleActions = resolvedActions.slice(0, maxVisible);
-  const moreActions = resolvedActions.slice(maxVisible);
+  // 默认四个按钮位，超出时最后一位留给更多菜单。显式配置仍表示直接显示的操作数。
+  const limit =
+    maxVisible ??
+    (resolvedActions.length <= DATA_TABLE_ROW_ACTIONS_MAX_VISIBLE + 1
+      ? resolvedActions.length
+      : DATA_TABLE_ROW_ACTIONS_MAX_VISIBLE);
+  const visibleActions = resolvedActions.slice(0, limit);
+  const moreActions = resolvedActions.slice(limit);
 
   return (
     <>

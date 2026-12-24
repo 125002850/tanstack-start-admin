@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -81,6 +81,39 @@ describe('overlay content after-close lifecycle', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('First editable field')).toHaveFocus();
     });
+  });
+
+  it('waits for the sheet entrance animation before focusing the first field', () => {
+    const getAnimations = vi
+      .fn()
+      .mockReturnValue([{ animationName: 'enter', playState: 'running' }]);
+    render(
+      <Sheet open>
+        <SheetContent
+          autoFocusFirstField
+          onOpenAutoFocus={(event) => {
+            (event.currentTarget as HTMLElement).getAnimations = getAnimations;
+          }}
+        >
+          <SheetTitle>Test sheet</SheetTitle>
+          <SheetDescription>Test sheet description</SheetDescription>
+          <input aria-label='First editable field' />
+        </SheetContent>
+      </Sheet>
+    );
+
+    const sheet = screen.getByRole('dialog');
+    const field = screen.getByRole('textbox', { name: 'First editable field' });
+    expect(sheet).toHaveFocus();
+
+    getAnimations.mockReturnValue([]);
+    const animationEnd = new Event('animationend', { bubbles: true });
+    Object.defineProperty(animationEnd, 'animationName', { value: 'enter' });
+
+    fireEvent(field, animationEnd);
+    expect(sheet).toHaveFocus();
+    fireEvent(sheet, animationEnd);
+    expect(field).toHaveFocus();
   });
 
   it('focuses the first editable field when it appears after the sheet opens', async () => {

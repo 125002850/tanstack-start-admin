@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import { TEMPORAL_CALENDAR_CLASS_NAMES } from './temporal-calendar-layout';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -159,6 +160,7 @@ export function DateTimePicker({
         sideOffset={6}
       >
         <Calendar
+          classNames={TEMPORAL_CALENDAR_CLASS_NAMES}
           locale={zhCN}
           mode='single'
           month={displayMonth}
@@ -171,16 +173,19 @@ export function DateTimePicker({
           <Label className='text-xs' htmlFor={timeInputId}>
             时间
           </Label>
-          <Input
-            aria-label={`${ariaLabel}时间`}
-            className='tabular-nums'
-            disabled={selectedDate === undefined}
-            id={timeInputId}
-            onChange={(event) => changeTime(event.target.value)}
-            step={60}
-            type='time'
-            value={timeValue}
-          />
+          <div className='flex items-center gap-2 rounded-md border bg-background focus-within:ring-2 focus-within:ring-ring px-2.5'>
+            <Icons.clock aria-hidden='true' className='size-4 shrink-0 text-muted-foreground' />
+            <Input
+              aria-label={`${ariaLabel}时间`}
+              className='border-0 bg-transparent px-0 tabular-nums shadow-none focus-visible:ring-0 dark:bg-transparent'
+              disabled={selectedDate === undefined}
+              id={timeInputId}
+              onChange={(event) => changeTime(event.target.value)}
+              step={60}
+              type='time'
+              value={timeValue}
+            />
+          </div>
         </div>
         <Separator />
         <div className='flex items-center justify-end gap-1.5 px-3 py-2'>

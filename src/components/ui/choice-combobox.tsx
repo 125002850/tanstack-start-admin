@@ -79,6 +79,12 @@ type ChoiceComboboxBaseProps<TValue extends ChoiceComboboxValue> = {
   id?: string;
   className?: string;
   contentClassName?: string;
+  /** 指定弹层挂载容器，默认跟随最近的 Sheet 或 Dialog。 */
+  portalContainer?: HTMLElement | null;
+  /** 首选展开方向；需要固定方向时同时设置 avoidCollisions={false}。 */
+  contentSide?: 'top' | 'right' | 'bottom' | 'left';
+  /** 是否自动避让视口碰撞，默认 true。 */
+  avoidCollisions?: boolean;
   /** 搜索框后、选项列表前的附加内容，可放置由调用方控制的选择操作。 */
   header?: React.ReactNode;
   /** 弹层底部的附加操作。 */
@@ -229,6 +235,9 @@ function ChoiceCombobox<TValue extends ChoiceComboboxValue>({
   id,
   className,
   contentClassName,
+  portalContainer: portalContainerOverride,
+  contentSide,
+  avoidCollisions,
   header,
   children,
   renderTrigger,
@@ -259,7 +268,12 @@ function ChoiceCombobox<TValue extends ChoiceComboboxValue>({
   }, [options]);
   const { container, getContainer, setTriggerNode, triggerRef } =
     useOverlayPortalContainer<HTMLButtonElement>();
-  const portalContainer = open ? (container ?? getContainer()) : container;
+  const portalContainer =
+    portalContainerOverride !== undefined
+      ? portalContainerOverride
+      : open
+        ? (container ?? getContainer())
+        : container;
   const normalizedSearch = search.trim().toLowerCase();
   const filteredOptions = React.useMemo(() => {
     if (searchMode !== 'local' || !normalizedSearch) return uniqueOptions;
@@ -417,6 +431,8 @@ function ChoiceCombobox<TValue extends ChoiceComboboxValue>({
       <PopoverContent
         className={cn('w-[var(--radix-popover-trigger-width)] p-0', contentClassName)}
         align='start'
+        side={contentSide}
+        avoidCollisions={avoidCollisions}
         container={portalContainer}
         finalFocus={triggerRef}
         onEscapeKeyDown={onEscapeKeyDown}

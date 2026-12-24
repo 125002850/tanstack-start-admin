@@ -8,7 +8,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Separator } from '@/components/ui/separator';
 import { DataTableEditorKeyboardShell } from '@/components/data-table/editing/cells/data-table-editor-keyboard-shell';
-import { DATA_TABLE_TEMPORAL_CALENDAR_CLASS_NAMES } from '@/components/data-table/editing/cells/data-table-temporal-calendar-layout';
+import { TEMPORAL_CALENDAR_CLASS_NAMES } from '@/components/ui/temporal-calendar-layout';
 import {
   dataTableDateValueToLocalDate,
   localDateToDataTableDateValue,
@@ -141,7 +141,7 @@ function DateEditor<TData>({
             mode='single'
             locale={zhCN}
             className='w-full'
-            classNames={DATA_TABLE_TEMPORAL_CALENDAR_CLASS_NAMES}
+            classNames={TEMPORAL_CALENDAR_CLASS_NAMES}
             // oxlint-disable-next-line jsx-a11y/no-autofocus -- DayPicker uses this to establish its documented roving tabindex target after an explicit open action.
             autoFocus
             month={calendarMonth ?? selectedDate ?? new Date()}

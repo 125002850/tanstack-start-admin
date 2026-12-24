@@ -33,6 +33,8 @@ declare module '@tanstack/react-table' {
     advancedSearch?: DataTableAdvancedSearchConfig;
     placeholder?: string;
     variant?: FilterVariant;
+    /** 日期区间可选的最大自然日数，含首尾两天。 */
+    maxRangeDays?: number;
     localFilter?: DataTableLocalFilterMeta<TData>;
     query?: {
       operator?: DataTableDslOperator;

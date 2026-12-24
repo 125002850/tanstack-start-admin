@@ -18,6 +18,22 @@ const ROW: TestRow = {
 afterEach(cleanup);
 
 describe('DataTableRowActions', () => {
+  it('四项直接展示，五项时将第四和第五项收进更多菜单', async () => {
+    const user = userEvent.setup();
+    const actions = Array.from({ length: 5 }, (_, i) => ({
+      label: '操作' + (i + 1),
+      onClick: vi.fn()
+    }));
+    const { rerender } = render(<DataTableRowActions row={ROW} actions={actions.slice(0, 4)} />);
+    expect(screen.getByRole('button', { name: '操作4' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: '更多操作' })).toBeNull();
+    rerender(<DataTableRowActions row={ROW} actions={actions} />);
+    expect(screen.getByRole('button', { name: '操作3' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: '更多操作' }));
+    expect(screen.getAllByRole('menuitem')).toHaveLength(2);
+    await user.click(screen.getByRole('menuitem', { name: '操作4' }));
+    expect(actions[3]!.onClick).toHaveBeenCalledOnce();
+  });
   it('disables an asynchronous action until it finishes and prevents duplicate submissions', async () => {
     let finish!: () => void;
     const pending = new Promise<void>((resolve) => {
