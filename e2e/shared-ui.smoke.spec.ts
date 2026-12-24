@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+  // Vite 开发模式的模块请求会超过浏览器默认的 250 条资源记录。
+  await page.addInitScript(() => performance.setResourceTimingBufferSize(3000));
   await page.goto('/src/test/fixtures/shared-ui-preview.html');
   await expect(page.getByRole('button', { name: '打开附件详情' })).toBeVisible();
   await expect(
@@ -301,6 +303,7 @@ for (const mobile of [false, true]) {
     await expect(value).toBeFocused();
     await value.click();
     await expect(page.getByPlaceholder('搜索发送渠道')).toHaveValue('');
+    await expect(page.getByPlaceholder('搜索发送渠道')).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(popup).toBeVisible();
     await expect(value).toBeFocused();
@@ -445,4 +448,70 @@ test('虚拟明细表按内容测量行高并对齐后续行', async ({ page }) 
     element.scrollTop = element.scrollHeight;
   });
   await expect(viewport.getByText('R-0399', { exact: true })).toBeVisible();
+});
+
+test('抽屉入场后聚焦，选择器在指定容器展开并逐层关闭', async ({ page }) => {
+  const trigger = page.getByRole('button', { name: '打开聚焦示例' });
+  await page.addStyleTag({
+    content:
+      '[data-slot="sheet-content"][data-state="open"] { animation-play-state: paused !important; }'
+  });
+  await trigger.click();
+  const sheet = page.getByRole('dialog', { name: '聚焦示例' });
+  await expect(sheet).toBeFocused();
+  const resume = () => sheet.evaluate((el) => el.getAnimations().forEach((a) => a.play()));
+  await resume();
+  await expect(sheet.getByLabel('首个字段')).toBeFocused();
+  const choice = sheet.getByRole('button', { name: '抽屉分类' });
+  await choice.click();
+  const popup = sheet.getByTestId('choice-host').locator('[data-slot="popover-content"]');
+  await expect(popup).toHaveAttribute('data-side', 'bottom');
+  await expect(popup.getByRole('combobox')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(choice).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(sheet).toBeFocused();
+  const other = sheet.getByLabel('另一个字段');
+  await other.focus();
+  await resume();
+  await sheet.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)).then(() => true)
+  );
+  await expect(other).toBeFocused();
+});
+
+test('首次按快捷键加载命令搜索并可再次打开', async ({ page }) => {
+  const results = () =>
+    page.evaluate(
+      () =>
+        performance
+          .getEntriesByType('resource')
+          .filter((r) => r.name.includes('/kbar/render-result.tsx')).length
+    );
+  expect(await results()).toBe(0);
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('ControlOrMeta+k');
+    const search = page.getByPlaceholder('输入命令或搜索...');
+    await expect(search).toBeFocused();
+    await search.fill('切换主题');
+    await expect(page.getByText('切换主题', { exact: true }).first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(search).toBeHidden();
+  }
+  expect(await results()).toBe(1);
+});
+
+test('小视口可滚动到时间输入和完成按钮，选日后保留时间', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 380 });
+  const trigger = page.getByRole('button', { name: '示例开始' });
+  await trigger.click();
+  const popup = page.locator('[data-slot="popover-content"]');
+  await popup.getByRole('button', { name: /15日/ }).click();
+  const time = popup.getByLabel('示例开始时间');
+  await expect(time).toHaveValue('09:30');
+  await time.fill('10:45');
+  await popup.getByRole('button', { name: '完成' }).click();
+  await expect(trigger).toContainText('2026-12-15 10:45');
 });

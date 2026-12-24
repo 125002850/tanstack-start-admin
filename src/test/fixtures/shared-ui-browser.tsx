@@ -15,6 +15,9 @@ import ThemeProvider from '@/components/themes/theme-provider';
 import { ActiveThemeProvider } from '@/components/themes/active-theme';
 import { TextDiff } from '@/components/text-diff/text-diff';
 import { Button } from '@/components/ui/button';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
+import KBar from '@/components/kbar';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { MultipleChoiceCombobox } from '@/components/ui/choice-combobox';
 import { Input } from '@/components/ui/input';
@@ -93,6 +96,39 @@ function PreviewExample() {
   );
 }
 
+function DateExample() {
+  const [value, setValue] = useState('2026-12-01T09:30');
+  return <DateTimePicker ariaLabel='示例开始' value={value} onChange={setValue} />;
+}
+
+function SheetExample() {
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
+  const [value, setValue] = useState<string[]>([]);
+  return (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button>打开聚焦示例</Button>
+      </SheetTrigger>
+      <SheetContent autoFocusFirstField aria-describedby={undefined}>
+        <SheetTitle>聚焦示例</SheetTitle>
+        <input aria-label='首个字段' />
+        <input aria-label='另一个字段' />
+        <MultipleChoiceCombobox
+          options={choices}
+          value={value}
+          onValueChange={setValue}
+          triggerLabel='抽屉分类'
+          placeholder='选择分类'
+          portalContainer={host}
+          contentSide='bottom'
+          avoidCollisions={false}
+        />
+        <div ref={setHost} data-testid='choice-host' />
+      </SheetContent>
+    </Sheet>
+  );
+}
+
 function ChoiceExample() {
   const [value, setValue] = useState<string[]>(['A']);
   return (
@@ -165,6 +201,8 @@ function ExamplePage() {
   });
   return (
     <main className='flex max-w-full flex-col gap-6 p-6'>
+      <DateExample />
+      <SheetExample />
       <PreviewExample />
       <ChoiceExample />
       <ErrorNavigationExample />
@@ -192,7 +230,11 @@ const rootRoute = createRootRoute({ component: Outlet });
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
-  component: ExamplePage
+  component: () => (
+    <KBar>
+      <ExamplePage />
+    </KBar>
+  )
 });
 const doneRoute = createRoute({
   getParentRoute: () => rootRoute,

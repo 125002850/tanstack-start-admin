@@ -8,7 +8,7 @@ async function expectMode(page: Page, preference: string, resolved: string) {
 
 async function selectMode(page: Page, name: string) {
   await page.keyboard.press('ControlOrMeta+k');
-  const search = page.getByRole('combobox', { name: 'Type a command or search…' });
+  const search = page.getByRole('combobox', { name: '输入命令或搜索...' });
   await search.fill(name);
   await page.getByText(name, { exact: true }).click();
   await expect(search).not.toBeVisible();
