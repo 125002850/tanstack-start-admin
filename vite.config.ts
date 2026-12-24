@@ -3,6 +3,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { createPreloadFilter, viteCodeSplitting } from './vite.code-splitting';
 import { createDevMockSsoPlugin, stripAppGateway } from './vite.sso-mock';
 
 function manualChunks(id: string) {
@@ -74,6 +75,7 @@ function normalizeBasePath(value: string | undefined) {
 }
 
 export default defineConfig(({ mode, command }) => {
+  const preload = createPreloadFilter();
   const env = loadEnv(mode, process.cwd(), '');
   const appGateway = process.env.APP_GATEWAY ?? env.APP_GATEWAY ?? '';
   const proxyUrl = process.env.PROXY_URL ?? env.PROXY_URL;
@@ -111,6 +113,7 @@ export default defineConfig(({ mode, command }) => {
       allowedHosts: ['louise-outlets-off-ambient.trycloudflare.com']
     },
     plugins: [
+      preload.plugin,
       createDevMockSsoPlugin(
         devMockSso,
         appGateway,
@@ -145,11 +148,15 @@ export default defineConfig(({ mode, command }) => {
       }
     },
     build: {
+      modulePreload: { resolveDependencies: preload.resolveDependencies },
       target: ['chrome111', 'edge111', 'firefox114', 'safari16.4'],
       cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4'],
       rolldownOptions: {
         output: {
-          manualChunks
+          codeSplitting: {
+            ...viteCodeSplitting,
+            groups: [{ name: manualChunks }]
+          }
         }
       }
     }
