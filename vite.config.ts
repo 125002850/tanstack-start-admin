@@ -47,6 +47,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: normalizeBasePath(process.env.APP_BASE_PATH ?? env.APP_BASE_PATH),
+    // 首次打开命令面板时避免 Vite 重新预构建，确保懒加载结果与页面共用 React 上下文。
+    optimizeDeps: {
+      include: ['kbar/lib/KBarResults', 'kbar/lib/useMatches']
+    },
     resolve: {
       tsconfigPaths: true
     },
