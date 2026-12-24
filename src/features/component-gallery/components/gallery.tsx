@@ -113,8 +113,16 @@ const examples = [
     'list',
     '标准列表',
     'DataTable',
-    '切换加载、空数据和请求失败，体验筛选、行操作和重试。',
-    '首次加载时配合使用 isLoading 和 loadingSkeleton 显示骨架屏，用 getStatusConfig 区分空数据、无匹配结果和失败。重试只重新查询，保留已填的筛选条件。'
+    '按客户名称、部门树、合作状态和客户来源组合筛选，体验行操作和加载状态。',
+    '在归属部门中勾选「区域销售部」，会同时选中华东组和华南组。再选择「合作中」，可看到两家客户。首次加载时配合使用 isLoading 和 loadingSkeleton 显示骨架屏，用 getStatusConfig 区分空数据、无匹配结果和失败。重试只重新查询，保留已填的筛选条件。'
+  ),
+  sample(
+    '数据展示',
+    'filtering',
+    '表格筛选',
+    'DataTable',
+    '在工具栏搜索客户名称、多选行业，再用表头漏斗筛选城市。',
+    '输入「星河」，勾选「软件」和「制造」，再打开城市表头的漏斗，搜索「杭州」并按 Enter，结果只剩「星河科技」。将 filteringMode 设为 client 后，工具栏筛选完整数组，表头只筛选当前页。修改工具栏条件会清空表头选择。'
   ),
   sample(
     '数据展示',
@@ -183,7 +191,15 @@ const examples = [
     '../../forms/components/sheet-form-demo.tsx'
   )
 ];
-export default function Gallery({ example, component }: { example?: string; component?: string }) {
+export default function Gallery({
+  example,
+  component,
+  galleryPath = '/components'
+}: {
+  example?: string;
+  component?: string;
+  galleryPath?: '/components' | '/elements/components';
+}) {
   const [query, setQuery] = useState('');
   const [reset, setReset] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -227,7 +243,7 @@ export default function Gallery({ example, component }: { example?: string; comp
                   .map((item) => (
                     <Link
                       key={item.id}
-                      to='/components'
+                      to={galleryPath}
                       search={{ component: item.component, example: item.id }}
                       aria-current={current === item ? 'page' : undefined}
                       className={cn(

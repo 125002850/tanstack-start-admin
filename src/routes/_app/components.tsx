@@ -1,5 +1,5 @@
 import { createFileRoute, lazyRouteComponent } from '@tanstack/react-router';
-import { z } from 'zod';
+import { gallerySearch } from '@/features/component-gallery/lib/gallery-search';
 import { defineRouteMeta } from '@/lib/router/app-route-meta';
 import { WorkspacePageRoute } from '@/features/workspace-tabs/components/workspace-page-route';
 const Gallery = lazyRouteComponent(() => import('@/features/component-gallery/components/gallery'));
@@ -10,10 +10,7 @@ export const Route = createFileRoute('/_app/components')({
     workspace: {},
     nav: { visible: true, group: 'components', order: 1, icon: 'components' }
   }),
-  validateSearch: z.object({
-    component: z.string().optional().catch(undefined),
-    example: z.string().optional().catch(undefined)
-  }),
+  validateSearch: gallerySearch,
   component: GalleryRoute
 });
 
