@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+  // KBar 通过登录信息读取菜单权限，共享组件预览无需连接真实 SSO。
+  await page.route('**/api/getLoginInfo', (route) =>
+    route.fulfill({ json: { rspCode: '200', success: true, data: { menuData: [] } } })
+  );
   // Vite 开发模式的模块请求会超过浏览器默认的 250 条资源记录。
   await page.addInitScript(() => performance.setResourceTimingBufferSize(3000));
   await page.goto('/src/test/fixtures/shared-ui-preview.html');
